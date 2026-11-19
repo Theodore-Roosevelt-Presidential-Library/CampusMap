@@ -13,10 +13,12 @@ Live site: **https://campus.labs.trlibrary.com**
 | `embed.js` | Embed loader — inserts the map into any page and passes the view/POIs through |
 | `pois.json` | Points of interest — pin coordinates + panel content (title, image, description, CTA) |
 | `interior.json` | Inside the Library — interior stops (galleries, narrative galleries, public spaces) and visitor-information markers |
-| `heightfield.json` | Precomputed terrain/building height map used to hide markers blocked from view |
+| `trails.json` | Trails view — each trail's use, difficulty, phase, length and path, plus the campus walks that can be previewed |
+| `heightfield.json` | Precomputed terrain/building height map used to hide markers blocked from view and to keep the trail-preview camera above ground |
 | `TRPL_campus_web.glb` | Web-optimized campus model — Draco-compressed, GPU-instanced (7.7 MB) |
 | `img/` | Logo (`TRPL_Wordmark_Black_RGB.svg`), POI images (`img/poi/`) and gallery photos (`img/poi/inside/`, from trlibrary.com) |
 | `tools/interior/` | Scripts and data used to build the interior and exterior details (reference only) |
+| `tools/trails/` | Scripts and registration data used to extend the terrain and build the trails (reference only) |
 | `examples/` | Example host pages, e.g. the Maah Daah Hey 100 race-day mockup with a custom POI set |
 | `CNAME` | Custom domain for GitHub Pages |
 | `.github/workflows/deploy.yml` | Builds & deploys the site to GitHub Pages on every push to `main` |
@@ -66,6 +68,33 @@ These sit on the model's simplified facades, so they show where the features are
 - The upper floor is placed from A202 and nudged about 5 ft east to sit inside the model's East Wing.
 - Gallery partitions come from the architectural plan, so exhibit casework is not shown.
 - Marker positions come from the published exhibit map.
+
+## Trails
+
+**Outside | Inside | Trails** (top center): *Trails* pulls back to show the whole trail network, north up like the printed plan, and opens the trails card on the left.
+
+- **Trails card:** Phase 1 and Phase 2 switches, the list of trails with a preview button for each, the two campus walks, and the legend.
+- **Difficulty** uses the ski-area symbols: green circle (beginner), blue square (intermediate), black diamond (advanced). Line colour matches. Dashed lines are hike only; dash-dot lines with arrows are one-way downhill mountain bike trails. Phase 2 trails are drawn lighter, with a dashed outline on the number.
+- **Phases** (set in `tools/trails/build_geometry.py`, `PHASE1`): 104, 105, 106 and 108 are Phase 1. The rest are Phase 2, planned to open later in 2027.
+- **Trail panel:** select a trail number (on the map or in the card) for its use, difficulty, length and elevation change, and **Preview this trail**.
+- **Preview:** the camera follows the trail from behind and above. The bar at the bottom has play/pause, a scrubber, reverse direction (two-way trails), speed (1×, 2×, 0.5×) and close. Dragging the map pauses the preview; Space toggles play; Esc closes.
+- **Campus walks:** the Boardwalk and the Green Roof Walking Path preview the same way, from the trails card or from the **Preview this walk** button in their point-of-interest panels in the Outside view.
+- **Deep links:** `?trails` opens the Trails view, `?trail=106` opens a trail, `?trail=106&play` starts its preview, `?walk=boardwalk` or `?walk=green-roof-path` starts a walk. The `?v=` token records the Trails view.
+- **Embeds:** `data-trails`, `data-trail="106"` and `data-play` on the `embed.js` script tag. Host pages can `postMessage({type:'trpl:trails'})`, `{type:'trpl:trail', id:'106', play:true}` or `{type:'trpl:walk', id:'boardwalk'}`.
+- **Content:** `trails.json`. Add a `description` to a trail to replace the default panel sentence. The network name shown above the trail title is the `network` field.
+
+**How it was built.**
+1. **Source.** Trail lines, junctions, uses and difficulty come from the *Trail Concept Plan* (Trail Solutions / IMBA, February 2026), read as vector line work from the PDF. It is a planning-level drawing; replace it with as-built GIS or GPS lines when they exist and re-run the scripts.
+2. **Terrain extension.** The original terrain stopped short of the east end of trail 204 and the north loop of trail 200. `TERRAIN_EXT` extends it north and east (to Chateau de Mores) from the USGS 3DEP lidar elevation model (public domain, EPSG:26913, sampled at about 2.8 m). The model's terrain was matched to the lidar (median difference 0.3 m outside the graded campus), and the small mismatch at the seam is blended out over about 30 m.
+3. **Registration.** The plan PDF was matched to the same lidar by its hillshade base. One finding matters for future work: in this model the built campus (boardwalk, building, drives) is about 5% larger than the terrain it sits on and slightly offset, so a single fit cannot place a line correctly against both. Trails use a campus fit near the boardwalk and building and the terrain fit out on the buttes, blended over about 75 m (`fit_campus.py`, `campus_fit.json`). Lengths and elevation figures come from the plan and the lidar, not from the blended positions.
+4. **Model nodes.** `TRAILS > TRAIL_<id>` (one per trail, so phases can be switched), `TRAIL_HUBS` (junctions) and `TERRAIN_EXT`. The viewer hides the trails outside the Trails view.
+5. **Walks.** Centre lines for the boardwalk and roof path are thinned from their meshes in the model (`build_walks.py`).
+
+**Known approximations:**
+- Trails are drawn about 10 ft wide so they read at campus scale.
+- Near the campus, trail positions are adjusted to meet the boardwalk and drives (see Registration), so they can sit some yards off their true ground position there.
+- The lidar predates construction, so it is used only outside the original terrain.
+- Elevation figures are estimates from the concept alignment.
 
 ## Points of interest (POIs)
 

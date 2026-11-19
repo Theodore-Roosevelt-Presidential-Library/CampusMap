@@ -238,6 +238,90 @@
   .loading .track { width:240px; height:6px; background:#eae7e1; border-radius:3px; overflow:hidden; }
   .loading .fill { height:100%; width:0%; background:var(--accent); transition:width .15s; }
   .loading span { font-size:13px; color:#6b7075; }
+
+  /* ---------- Trails ---------- */
+  :root { --t-beg:#3f8f3a; --t-int:#1c6fb8; --t-adv:#1e1e1e; --t-path:#8c6e4f; }
+  .stage.no-trails #btnTr { display:none; }
+  /* trails card, left: phases, the trail list with preview buttons, and the legend (Trails view only) */
+  .tcard { position:absolute; left:20px; top:76px; z-index:6; width:292px; max-width:calc(100vw - 40px); max-height:calc(100% - 76px - 84px);
+    display:none; flex-direction:column; background:rgba(255,255,255,.97); border:1px solid var(--line); border-radius:4px;
+    box-shadow:0 4px 18px rgba(0,0,0,.12); font-family:var(--font-ui); }
+  .embedded .tcard { top:16px; left:12px; max-height:calc(100% - 16px - 70px); }
+  .stage.trails:not(.playing) .tcard { display:flex; }
+  .tcard-h { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 14px 9px; border:0; background:none; cursor:pointer;
+    font-family:var(--font-display); font-weight:800; text-transform:uppercase; letter-spacing:.03em; font-size:20px; color:var(--text); text-align:left; }
+  .tcard-h svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
+  .tcard.closed .tcard-h svg { transform:rotate(180deg); }
+  .tcard-b { overflow:auto; padding:0 14px 12px; border-top:1px solid var(--line); }
+  .tcard.closed .tcard-b { display:none; }
+  .tcard label { display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--text); padding:8px 0 2px; cursor:pointer; }
+  .tcard label input { width:16px; height:16px; accent-color:var(--text); margin:1px 0 0; flex:none; }
+  .tcard label .sub { display:block; font-size:11px; color:#6b7075; }
+  .tcard h4 { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b7075; margin:12px 0 2px; }
+  .tlist { list-style:none; margin:0; padding:0; }
+  .tlist li { display:flex; align-items:center; gap:6px; border-top:1px solid #efece6; }
+  .tlist li:first-child { border-top:0; }
+  .tlist li.off { display:none; }
+  .trow { flex:1; min-width:0; display:flex; align-items:center; gap:10px; padding:7px 0; border:0; background:none; cursor:pointer; text-align:left; font-family:inherit; color:var(--text); }
+  .trow .trk { pointer-events:none; flex:none; }
+  .trow .tn { font-size:13px; line-height:1.25; min-width:0; }
+  .trow .tn small { display:block; font-size:11px; color:#6b7075; }
+  .trow:hover .tn { color:var(--accent-dark); }
+  .tplay { flex:none; width:34px; height:34px; border-radius:50%; border:1px solid var(--accent-dark); background:#fff; color:var(--text); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; }
+  .tplay:hover { background:var(--accent); }
+  .tplay svg { width:12px; height:12px; fill:currentColor; margin-left:2px; }
+  .tcard .note { font-size:11px; line-height:1.4; color:#6b7075; margin:8px 0 0; }
+  @media (max-width:720px){ .tcard{ top:122px; left:12px; width:260px; max-height:calc(100% - 122px - 110px); } .tcard-h{ font-size:17px; padding:8px 12px 7px; } }
+  .tcard .legend { display:grid; grid-template-columns:34px 1fr; gap:6px 10px; align-items:center; font-size:12px; color:#41454a;
+    margin:6px 0 4px; border-top:1px solid var(--line); padding-top:10px; }
+  .tcard .legend i { display:block; height:0; border-top:3px solid var(--t-int); }
+  .tcard .legend i.beg { border-color:var(--t-beg); } .tcard .legend i.adv { border-color:var(--t-adv); } .tcard .legend i.pth { border-color:var(--t-path); }
+  .tcard .legend i.dash { border-top-style:dashed; border-color:#6b7075; } .tcard .legend i.dot { border-top-style:dotted; border-color:#6b7075; }
+  .tcard .legend i.p2 { border-color:#8bb4da; }
+  .trk { display:flex; align-items:center; justify-content:center; padding:0; border:0; background:none; cursor:pointer;
+    font-family:var(--font-ui); transition:transform .12s ease, opacity .15s ease; --tc:var(--t-int); }
+  .trk.beginner { --tc:var(--t-beg); } .trk.advanced { --tc:var(--t-adv); }
+  .trk .dot { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 7px 0 5px; border-radius:11px; background:#fff; color:var(--text);
+    border:2px solid var(--tc); font-weight:700; font-size:11px; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .trk.p2 .dot { border-style:dashed; color:#54585d; }                         /* solid outline = Phase 1, dashed = Phase 2 */
+  .dsym { width:12px; height:12px; flex:none; display:inline-block; vertical-align:-1px; }   /* green circle, blue square, black diamond */
+  .dsym.beginner { fill:var(--t-beg); } .dsym.intermediate { fill:var(--t-int); } .dsym.advanced { fill:var(--t-adv); }
+  .tcard .legend .dsym { justify-self:center; width:14px; height:14px; }
+  .panel .tfacts .dsym { margin-right:6px; }
+  @media (max-width:720px){ .panel.open ~ .tcard { display:none !important; } }
+  .trk:hover, .trk.active { transform:scale(1.15); z-index:2; }
+  .trk.active .dot { box-shadow:0 0 0 3px var(--accent), 0 1px 3px rgba(0,0,0,.35); }
+  .stage:not(.trails) model-viewer .trk, .stage.playing model-viewer .trk, .stage.playing .poi, .stage.trails .poi,
+  .stage:not(.ly-trails1) model-viewer .trk.p1, .stage:not(.ly-trails2) model-viewer .trk.p2 { display:none; }
+  .panel .pextra:empty { display:none; }
+  .panel .tfacts { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0 0 18px; font-family:var(--font-ui); font-size:14px; }
+  .panel .tfacts dt { color:#6b7075; } .panel .tfacts dd { margin:0; color:var(--text); font-weight:700; }
+  .panel .pplay { font-family:var(--font-ui); font-weight:700; font-size:16px; display:inline-flex; align-items:center; gap:9px; cursor:pointer;
+    background:var(--accent); color:#25282a; border:1px solid var(--accent-dark); padding:10px 22px; border-radius:2px; margin:0 0 14px; }
+  .panel .pplay:hover { background:var(--accent-dark); }
+  .panel .pplay svg { width:14px; height:14px; fill:currentColor; }
+  .panel .tnote { font-family:var(--font-ui); font-size:12px; line-height:1.45; color:#6b7075; margin:0 0 16px; }
+  /* trail preview player, lower center (takes the place of the controls guide) */
+  .player { position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:6; display:none; align-items:center; gap:14px;
+    width:min(560px, calc(100vw - 32px)); padding:10px 12px; background:rgba(255,255,255,.96); border:1px solid var(--line);
+    border-radius:4px; box-shadow:0 4px 18px rgba(0,0,0,.16); font-family:var(--font-ui); }
+  .stage.playing .player { display:flex; }
+  .stage.playing .guide, .stage.playing .modebar, .stage.playing .embed-btn { display:none; }
+  .player button { flex:none; width:40px; height:40px; border-radius:2px; border:1px solid var(--line); background:#fff; color:var(--text);
+    cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .player button:hover { border-color:var(--accent); }
+  .player #plToggle { background:var(--text); color:#fff; border-color:var(--text); }
+  .player .plsm { width:auto; min-width:40px; padding:0 8px; font-size:12px; font-weight:700; font-family:var(--font-ui); }
+  .player .plsm[hidden] { display:none; }
+  @media (max-width:520px){ .player{ gap:8px; padding:8px; } .player button{ width:36px; height:36px; } .player .plsm{ min-width:36px; padding:0 5px; } }
+  .player button svg { width:15px; height:15px; fill:currentColor; }
+  .player .plmid { flex:1; min-width:0; }
+  .player .plmeta { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#54585d; margin-bottom:6px; white-space:nowrap; }
+  .player .plmeta b { color:var(--text); overflow:hidden; text-overflow:ellipsis; }
+  .player .pltrack { height:8px; background:#eae7e1; border-radius:4px; cursor:pointer; overflow:hidden; }
+  .player .plfill { height:100%; width:0; background:var(--accent); }
+  @media (max-width:720px){ .player{ bottom:14px; } }
 </style>
 </head>
 <body>
@@ -280,6 +364,7 @@
     <div class="seg" role="group" aria-label="View">
       <button id="btnOut" aria-pressed="true">Outside</button>
       <button id="btnIn" aria-pressed="false">Inside</button>
+      <button id="btnTr" aria-pressed="false">Trails</button>
     </div>
     <div class="seg" id="floorSeg" role="group" aria-label="Floor">
       <button id="btnL1" aria-pressed="true">Main floor</button>
@@ -326,9 +411,45 @@
       <p class="pkick" id="pKick"></p>
       <h2 class="ptitle" id="pTitle"></h2>
       <p class="pdesc" id="pDesc"></p>
+      <div class="pextra" id="pExtra"></div>
       <a class="pcta" id="pCta" target="_blank" rel="noopener"></a>
     </div>
   </aside>
+
+  <aside class="tcard" id="tcard" aria-label="Trails">
+    <button class="tcard-h" id="tcardToggle" aria-expanded="true"><span>Trails</span><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="tcard-b">
+      <label><input type="checkbox" data-ly="trails1" checked><span>Phase 1 trails</span></label>
+      <label><input type="checkbox" data-ly="trails2" checked><span>Phase 2 trails<span class="sub">Planned to open later in 2027</span></span></label>
+      <h4>Preview a trail</h4>
+      <ul class="tlist" id="tlist"></ul>
+      <h4 id="wlistH">Walks at the Library</h4>
+      <ul class="tlist" id="wlist"></ul>
+      <h4>Legend</h4>
+      <div class="legend">
+        <svg class="dsym beginner" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4"/></svg><span>Beginner</span>
+        <svg class="dsym intermediate" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10"/></svg><span>Intermediate</span>
+        <svg class="dsym advanced" viewBox="0 0 12 12"><path d="M6 0l5 6-5 6-5-6z"/></svg><span>Advanced</span>
+        <i class="beg"></i><span>Line colour matches the difficulty</span>
+        <i class="pth"></i><span>Shared-use path</span>
+        <i class="dash"></i><span>Dashed: hike only</span>
+        <i class="dot"></i><span>Dash-dot with arrows: one-way downhill, mountain bikes only</span>
+        <i class="p2"></i><span>Lighter line, dashed number outline: Phase 2</span>
+      </div>
+      <p class="note">Routes follow the February 2026 trail concept plan and may shift as trails are built.</p>
+    </div>
+  </aside>
+
+  <div class="player" id="player" role="group" aria-label="Trail preview">
+    <button id="plToggle" aria-label="Pause"></button>
+    <div class="plmid">
+      <div class="plmeta"><b id="plTitle"></b><span id="plDist"></span></div>
+      <div class="pltrack" id="plTrack" role="slider" aria-label="Position along the trail" aria-valuemin="0" aria-valuemax="100" tabindex="0"><div class="plfill" id="plFill"></div></div>
+    </div>
+    <button id="plRev" class="plsm" title="Reverse direction" aria-label="Reverse direction"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button>
+    <button id="plSpeed" class="plsm" title="Speed" aria-label="Playback speed">1×</button>
+    <button id="plClose" aria-label="Close trail preview">×</button>
+  </div>
 
   <div class="picker" id="picker"></div>
 
@@ -377,12 +498,12 @@
   // ----- shareable URL state (compact permalink) -----
   let POIS = [];
   let currentPOI = null;
-  let STOPS = [], MARKERS = [], INSIDE = false, LEVEL = 1;   // Inside the Library (see interior.json)
+  let STOPS = [], MARKERS = [], INSIDE = false, LEVEL = 1, TRAILMODE = false;   // Inside the Library (see interior.json)
   const params = new URLSearchParams(location.search);
   const EDIT = params.has('edit');
 
   // Pack [theta, phi, radius, tx, ty, tz, poiIndex, mode, stopIndex] as quantized base36, '-' delimited.
-  // mode: 0 outside, 1 inside main floor, 2 inside upper floor; stopIndex: open interior stop (1-based, 0 = none).
+  // mode: 0 outside, 1 inside main floor, 2 inside upper floor, 3 trails view; stopIndex: open interior stop (1-based, 0 = none).
   function encodeState(o, t, poiIdx, mode, stopIdx){
     let th = o.theta * 180 / Math.PI; th = ((th % 360) + 540) % 360 - 180;   // normalize to -180..180
     const q = [
@@ -412,9 +533,10 @@
     const idx = ext ? (POIS.findIndex(p => p.id === currentPOI.id) + 1) : 0;
     const sIdx = currentPOI && currentPOI._inside ? (STOPS.indexOf(currentPOI) + 1) : 0;
     const p = new URLSearchParams();
-    p.set('v', encodeState(o, t, idx, INSIDE ? LEVEL : 0, sIdx));
+    p.set('v', encodeState(o, t, idx, INSIDE ? LEVEL : (TRAILMODE ? 3 : 0), sIdx));
     if (EDIT) p.set('edit', '');
     if (params.get('pois')) p.set('pois', params.get('pois'));
+    if (currentPOI && currentPOI._trail) p.set('trail', currentPOI._trail.id);
     history.replaceState(null, '', location.pathname + '?' + p.toString());
   }
   function scheduleURL(){ clearTimeout(urlTimer); urlTimer = setTimeout(updateURL, 300); }
@@ -527,7 +649,7 @@
   const panel = document.getElementById('panel');
   const pImg = document.getElementById('pImg'), pTitle = document.getElementById('pTitle');
   const pDesc = document.getElementById('pDesc'), pCta = document.getElementById('pCta');
-  function clearActive(){ mv.querySelectorAll('.poi.active, .ist.active').forEach(n => n.classList.remove('active')); }
+  function clearActive(){ mv.querySelectorAll('.poi.active, .ist.active, .trk.active').forEach(n => n.classList.remove('active')); }
   const pKick = document.getElementById('pKick');
   function openPanel(p, btn){
     clearActive(); if (btn) btn.classList.add('active');
@@ -537,6 +659,9 @@
     document.getElementById('pCap').textContent = (p.image && p.imageCaption) || '';
     pTitle.textContent = p.title || '';
     pDesc.textContent = p.description || '';
+    const walk = !p._trail && p.id ? WALKS.find(w => w.poi === p.id) : null;      // the boardwalk and roof path can be previewed too
+    const pExtra = document.getElementById('pExtra'); pExtra.innerHTML = p._extra || (walk ? walkExtra(walk) : '');
+    const playBtn = pExtra.querySelector('.pplay'); if (playBtn) playBtn.onclick = () => startPreview(p._trail || walk);
     if (p.cta && p.cta.url){ pCta.textContent = p.cta.label || 'Learn more'; pCta.href = p.cta.url; pCta.style.display = 'inline-block'; }
     else { pCta.style.display = 'none'; }
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
@@ -546,7 +671,7 @@
   function closePanel(){ panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); clearActive();
     if (currentPOI){ currentPOI = null; updateURL(); } }
   document.getElementById('panelClose').onclick = closePanel;
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (PLAYER) stopPreview(); else closePanel(); } });
 
   // Toggle POI markers on/off for a clean view.
   const poiToggle = document.getElementById('poiToggle');
@@ -570,7 +695,7 @@
     return HF.h[j * HF.nx + i];
   }
   function updateOcclusion(){
-    if (!HF) return;
+    if (!HF || !mv.getCameraOrbit) return;   // heightfield or the viewer itself not ready yet
     const o = mv.getCameraOrbit(), t = mv.getCameraTarget();
     const sp = Math.sin(o.phi), cp = Math.cos(o.phi), st = Math.sin(o.theta), ct = Math.cos(o.theta);
     const cam = { x:t.x + o.radius*sp*st, y:t.y + o.radius*cp, z:t.z + o.radius*sp*ct };
@@ -617,6 +742,9 @@
     const d = e.data; if (!d) return;
     if (d.type === 'trpl:setPOIs' && Array.isArray(d.pois)) { closePanel(); loadPOIs(d.pois, false); }
     else if (d.type === 'trpl:mode') { setMode(!!d.inside, d.level === 2 ? 2 : 1); }
+    else if (d.type === 'trpl:trails') { setTrails(d.on !== false); }
+    else if (d.type === 'trpl:walk' && WALKS.find(x => x.id === d.id)) { startPreview(WALKS.find(x => x.id === d.id)); }
+    else if (d.type === 'trpl:trail' && trailById(d.id)) { openTrail(trailById(d.id), true); if (d.play) startPreview(trailById(d.id)); }
     else if (d.type === 'trpl:focus' && d.id && stopById(d.id)) { openStop(stopById(d.id), true); }
     else if (d.type === 'trpl:focus' && d.id) {
       if (INSIDE) setMode(false, LEVEL, { keepCamera: true });
@@ -673,7 +801,13 @@
     show(groups.L1, INSIDE);
     show(groups.L2, INSIDE && LEVEL === 2);
     show(groups.route, INSIDE && LEVEL === 1 && stage.classList.contains('ly-route'));
-    const sc = threeScene(); if (sc && sc.queueRender) sc.queueRender();
+    const sc = threeScene();
+    if (sc) {   // trails: one node per trail (TRAIL_<id>), shown in the Trails view by phase
+      const on = ph => TRAILMODE && !INSIDE && stage.classList.contains('ly-trails' + ph);
+      show(sc.getObjectByName('TRAILS'), false);
+      TRAILS.forEach(t => show(sc.getObjectByName('TRAIL_' + t.id), on(t.phase)));
+      ['TRAIL_HUBS', 'TRAIL_HUBS_rim'].forEach(n => show(sc.getObjectByName(n), on(1) || on(2)));
+    } if (sc && sc.queueRender) sc.queueRender();
   }
 
   // Interior camera framing (model units; the campus model is roughly 1 unit = 33 ft)
@@ -697,8 +831,11 @@
   function setMode(inside, level, opts = {}){
     const wasInside = INSIDE, oldLevel = LEVEL;
     INSIDE = !!inside; LEVEL = level === 2 ? 2 : 1;
+    if (INSIDE && PLAYER) stopPreview(true);
+    if (INSIDE && TRAILMODE) { TRAILMODE = false; stage.classList.remove('trails'); mv.maxCameraOrbit = `auto 88deg ${MAX_R}m`; if (currentPOI && currentPOI._trail) closePanel(); }
+    document.getElementById('btnTr').setAttribute('aria-pressed', String(TRAILMODE));
     stage.classList.toggle('inside', INSIDE);
-    btnOut.setAttribute('aria-pressed', String(!INSIDE)); btnIn.setAttribute('aria-pressed', String(INSIDE));
+    btnOut.setAttribute('aria-pressed', String(!INSIDE && !TRAILMODE)); btnIn.setAttribute('aria-pressed', String(INSIDE));
     btnL1.setAttribute('aria-pressed', String(LEVEL === 1)); btnL2.setAttribute('aria-pressed', String(LEVEL === 2));
     mv.querySelectorAll('.ist, .imk').forEach(n => n.classList.toggle('lv-cur', +n.dataset.level === LEVEL));
     // let the camera get close to the galleries when inside
@@ -714,7 +851,7 @@
     updateURL();
     if (EMBEDDED) parent.postMessage({ type: 'trpl:mode', inside: INSIDE, level: LEVEL }, '*');
   }
-  btnOut.onclick = () => setMode(false, LEVEL);
+  btnOut.onclick = () => { if (TRAILMODE) setTrails(false); else setMode(false, LEVEL); };
   btnIn.onclick  = () => setMode(true, LEVEL);
   btnL1.onclick  = () => setMode(true, 1);
   btnL2.onclick  = () => setMode(true, 2);
@@ -778,7 +915,7 @@
     const stopParam = params.get('stop'), insideParam = params.has('inside') || params.has('level');
     const lvlParam = +(params.get('level') || params.get('inside') || 1) === 2 ? 2 : 1;
     if (stopParam && stopById(stopParam)) { const p = stopById(stopParam); setMode(true, p.level, { keepCamera: !!initial }); openStop(p, !initial); }
-    else if (initial && initial.mode) {
+    else if (initial && initial.mode && initial.mode < 3) {
       setMode(true, initial.mode, { keepCamera: true });
       if (initial.stop && STOPS[initial.stop - 1]) openStop(STOPS[initial.stop - 1], false);
     }
@@ -789,6 +926,247 @@
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(d => { STOPS = d.stops || []; MARKERS = d.markers || []; renderInterior(); interiorReady = true; interiorStart(); })
     .catch(() => { document.getElementById('modebar').style.display = 'none'; });
+
+  // ---------- Trails ----------
+  // trails.json lists each trail (type, difficulty, phase, length, and its path on the model). The lines themselves are
+  // nodes in the model (TRAIL_<id>); the path here places the number marker and drives the trail preview.
+  let TRAILS = [], WALKS = [], NETWORK = '', PLAYER = null, trailsReady = false, trailsStarted = false;
+  const DSYM = { beginner:'<circle cx="6" cy="6" r="5.4"/>', intermediate:'<rect x="1" y="1" width="10" height="10"/>', advanced:'<path d="M6 0l5 6-5 6-5-6z"/>' };
+  const dsym = t => { const k = String(t.difficulty || '').toLowerCase(); return DSYM[k] ? `<svg class="dsym ${k}" viewBox="0 0 12 12" aria-hidden="true">${DSYM[k]}</svg>` : ''; };
+  const chip = t => `<span class="trk p${t.phase} ${t.difficulty.toLowerCase()}"><span class="dot">${dsym(t)}${esc(t.id)}</span></span>`;
+  const walkExtra = w => `<dl class="tfacts"><dt>Length</dt><dd>About ${lengthText(w)}</dd></dl>` +
+    `<button class="pplay" type="button"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Preview this walk</button>` +
+    `<p class="tnote">The preview follows the path through the 3D model of the campus.</p>`;
+  const btnTr = document.getElementById('btnTr'), tcard = document.getElementById('tcard');
+  const trailById = id => TRAILS.find(t => t.id === String(id).replace(/^trail-/, ''));
+  const feet = n => n.toLocaleString('en-US') + ' ft';
+  const lengthText = t => t.lengthFt < 530 ? feet(t.lengthFt) : `${(t.lengthFt / 5280).toFixed(1)} mi`;
+  function trailPOI(t){
+    if (t._poi) return t._poi;
+    const facts = [['Use', t.type], ['Difficulty', t.difficulty, dsym(t)], ['Length', 'About ' + lengthText(t)]];
+    if (t.climbFt >= 20 || t.descentFt >= 20) facts.push(['Elevation', t.oneWay ? `Drops about ${feet(t.descentFt)}` : `About ${feet(t.climbFt)} up, ${feet(t.descentFt)} down`]);
+    facts.push(['Opening', t.phase === 1 ? 'Phase 1' : 'Phase 2, planned for later in 2027']);
+    const extra = `<dl class="tfacts">${facts.map(([k, v, pre]) => `<dt>${k}</dt><dd>${pre || ''}${esc(v)}</dd>`).join('')}</dl>` +
+      `<button class="pplay" type="button"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Preview this trail</button>` +
+      `<p class="tnote">The preview follows the trail across the 3D terrain${t.oneWay ? ', in the direction of travel' : ''}. The route comes from the trail concept plan, and the built trail may differ.</p>`;
+    t._poi = { id: 'trail-' + t.id, title: t.title, _trail: t, _extra: extra,
+      _kicker: `${NETWORK || 'Trails'} · Phase ${t.phase}`,
+      description: t.description || (t.phase === 1 ? 'Part of the first phase of the trail network around the Library.'
+                                                   : 'Part of the second phase of the trail network, planned to open later in 2027.') };
+    return t._poi;
+  }
+  function renderTrails(){
+    mv.querySelectorAll('[slot^="hotspot-trail-"]').forEach(n => n.remove());
+    TRAILS.forEach(t => {
+      const b = document.createElement('button');
+      b.slot = 'hotspot-trail-' + t.id;
+      b.className = `trk p${t.phase} ${t.difficulty.toLowerCase()}`;
+      b.dataset.position = t.position; b.dataset.normal = '0 1 0';
+      b.setAttribute('aria-label', `${t.title}. ${t.type}, ${t.difficulty}. Phase ${t.phase}.`);
+      b.innerHTML = `<span class="dot">${dsym(t)}${esc(t.id)}</span>`;
+      b.addEventListener('click', (e) => { e.stopPropagation(); openTrail(t, false); });
+      mv.appendChild(b);
+    });
+  }
+  const PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
+  function renderTrailList(){
+    const ul = document.getElementById('tlist'); ul.innerHTML = '';
+    TRAILS.forEach(t => {
+      const li = document.createElement('li'); li.dataset.phase = t.phase;
+      li.innerHTML = `<button class="trow" type="button">${chip(t)}` +
+        `<span class="tn">${esc(t.type)}<small>${esc(t.difficulty)} · ${lengthText(t)}${t.phase === 2 ? ' · Phase 2' : ''}</small></span></button>` +
+        `<button class="tplay" type="button" title="Preview ${esc(t.title)}" aria-label="Preview ${esc(t.title)}">${PLAY_SVG}</button>`;
+      li.querySelector('.trow').onclick = () => { if (matchMedia('(max-width:720px)').matches) tcardOpen(false); openTrail(t, true); };
+      li.querySelector('.tplay').onclick = () => startPreview(t);
+      ul.appendChild(li);
+    });
+    syncTrailList();
+    const wl = document.getElementById('wlist'); wl.innerHTML = '';
+    document.getElementById('wlistH').style.display = WALKS.length ? '' : 'none';
+    WALKS.forEach(w => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button class="trow" type="button"><span class="tn">${esc(w.title)}<small>${esc(w.type)} · ${lengthText(w)}</small></span></button>` +
+        `<button class="tplay" type="button" title="Preview ${esc(w.title)}" aria-label="Preview ${esc(w.title)}">${PLAY_SVG}</button>`;
+      li.querySelector('.trow').onclick = li.querySelector('.tplay').onclick = () => startPreview(w);
+      wl.appendChild(li);
+    });
+  }
+  function syncTrailList(){ document.querySelectorAll('#tlist li[data-phase]').forEach(li => li.classList.toggle('off', !stage.classList.contains('ly-trails' + li.dataset.phase))); }
+  function tcardOpen(on){ tcard.classList.toggle('closed', !on); document.getElementById('tcardToggle').setAttribute('aria-expanded', String(on)); }
+  document.getElementById('tcardToggle').onclick = () => tcardOpen(tcard.classList.contains('closed'));
+  tcard.querySelectorAll('input[data-ly]').forEach(cb => {
+    stage.classList.toggle('ly-' + cb.dataset.ly, cb.checked);
+    cb.onchange = () => { stage.classList.toggle('ly-' + cb.dataset.ly, cb.checked); syncTrailList(); applyVisibility();
+      if (!cb.checked && currentPOI && currentPOI._trail && 'trails' + currentPOI._trail.phase === cb.dataset.ly) closePanel(); };
+  });
+  // Trails view: the whole network from above, north up like the printed plan, with the trails card open.
+  function frameNetwork(){
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    TRAILS.forEach(t => t.path.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }));
+    const W = mv.clientWidth || innerWidth, H = mv.clientHeight || innerHeight, k = 2 * Math.tan(15 * DEG);
+    const card = W > 720 ? 332 : 0;                                   // keep the network clear of the trails card on wide screens
+    const r = Math.min(TRAILS_MAX_R, Math.max((z1 - z0) * 1.2 / k, (x1 - x0) * 1.3 / (k * (W - card) / H)));
+    const shift = card / 2 / H * k * r;                               // world units the card covers, halved
+    mv.cameraTarget = `${((x0 + x1) / 2 - shift).toFixed(1)}m -2m ${((z0 + z1) / 2).toFixed(1)}m`;
+    mv.cameraOrbit = `0deg 36deg ${r.toFixed(0)}m`;
+  }
+  const TRAILS_MAX_R = 760;
+  function setTrails(on, opts = {}){
+    on = !!on && TRAILS.length > 0;
+    if (on && INSIDE) setMode(false, LEVEL, { keepCamera: true });
+    if (!on && PLAYER) stopPreview(true);
+    const was = TRAILMODE; TRAILMODE = on;
+    stage.classList.toggle('trails', on);
+    btnTr.setAttribute('aria-pressed', String(on)); btnOut.setAttribute('aria-pressed', String(!on && !INSIDE));
+    mv.maxCameraOrbit = `auto 88deg ${on ? TRAILS_MAX_R : MAX_R}m`;
+    if (on) tcardOpen(!matchMedia('(max-width:720px)').matches);       // phones: start with the card folded so the map shows
+    if (currentPOI && (on ? !currentPOI._trail : currentPOI._trail)) closePanel();
+    applyVisibility();
+    if (!opts.keepCamera && on !== was) {
+      if (on) frameNetwork();
+      else { mv.cameraTarget = START_TARGET; mv.cameraOrbit = `${START_THETA} ${START_PHI} ${startRadius()}m`; }
+      userMoved = true;
+    }
+    updateURL();
+    if (EMBEDDED) parent.postMessage({ type: 'trpl:trails', on }, '*');
+  }
+  btnTr.onclick = () => setTrails(true);
+  function frameTrail(t){
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y = 0;
+    t.path.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); y += p[1]; });
+    const o = mv.getCameraOrbit(), r = Math.min(MAX_R, Math.max(22, Math.max(x1 - x0, z1 - z0) * 2.4));
+    mv.cameraTarget = `${((x0 + x1) / 2).toFixed(2)}m ${(y / t.path.length).toFixed(2)}m ${((z0 + z1) / 2).toFixed(2)}m`;
+    mv.cameraOrbit = `${(o.theta * 180 / Math.PI).toFixed(1)}deg 50deg ${r.toFixed(1)}m`;
+    userMoved = true;
+  }
+  function openTrail(t, move){
+    if (!TRAILMODE) setTrails(true, { keepCamera: true });
+    const cb = tcard.querySelector(`input[data-ly="trails${t.phase}"]`);
+    if (cb && !cb.checked) { cb.checked = true; cb.onchange(); }
+    if (move) frameTrail(t);
+    openPanel(trailPOI(t), mv.querySelector('[slot="hotspot-trail-' + t.id + '"]'));
+  }
+
+  // Trail preview: the camera follows the trail from just behind and above, the way a hiker or rider would meet it.
+  const plToggle = document.getElementById('plToggle'), plFill = document.getElementById('plFill'), plTrack = document.getElementById('plTrack');
+  const PL_ICON = { pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>', play:'<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>',
+                    again:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>' };
+  const PREVIEW_R = 9, PREVIEW_FOV = 40, DEG = Math.PI / 180, SPEEDS = [1, 2, 0.5];
+  function pathPrep(t, rev){
+    const key = rev ? '_gr' : '_g'; if (t[key]) return t[key];
+    const P = rev ? t.path.slice().reverse() : t.path, c = [0];
+    for (let i = 1; i < P.length; i++) { const a = P[i-1], b = P[i]; c.push(c[i-1] + Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2])); }
+    return (t[key] = { path: P, cum: c });
+  }
+  function pathAt(g, s){
+    const c = g.cum, P = g.path, n = c.length; s = Math.max(0, Math.min(c[n-1], s));
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] <= s) lo = m; else hi = m; }
+    const f = (s - c[lo]) / ((c[hi] - c[lo]) || 1), a = P[lo], b = P[hi];
+    return [a[0] + (b[0]-a[0])*f, a[1] + (b[1]-a[1])*f, a[2] + (b[2]-a[2])*f];
+  }
+  function previewUI(){
+    const p = PLAYER; if (!p) return;
+    const f = p.len ? p.s / p.len : 0, done = p.s >= p.len;
+    plFill.style.width = (f * 100).toFixed(1) + '%'; plTrack.setAttribute('aria-valuenow', Math.round(f * 100));
+    const key = done ? 'again' : (p.playing ? 'pause' : 'play');
+    if (plToggle.dataset.k !== key) { plToggle.dataset.k = key; plToggle.innerHTML = PL_ICON[key]; plToggle.setAttribute('aria-label', done ? 'Play again' : (p.playing ? 'Pause' : 'Play')); }
+    const ft = p.t.lengthFt * f;
+    document.getElementById('plDist').textContent = p.t.lengthFt < 530 ? `${feet(Math.round(ft / 10) * 10)} of ${feet(p.t.lengthFt)}` : `${(ft / 5280).toFixed(2)} of ${(p.t.lengthFt / 5280).toFixed(1)} mi`;
+  }
+  function previewCamera(dt, snap){
+    const p = PLAYER, c = pathAt(p.g, p.s), a = pathAt(p.g, p.s - 2), b = pathAt(p.g, p.s + 3);
+    let dx = b[0] - a[0], dz = b[2] - a[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    const thT = Math.atan2(-dx, -dz);                               // camera sits behind the direction of travel
+    if (snap || p.th == null) p.th = thT; else { let d = thT - p.th; d = Math.atan2(Math.sin(d), Math.cos(d)); p.th += d * Math.min(1, dt * 2.2); }
+    const ty = c[1] + 0.2, R = p.r; let phT = 24;
+    for (let ph = 66; ph >= 24; ph -= 6) {                          // lift the camera until the ground no longer blocks the view
+      const sp = Math.sin(ph * DEG), cp = Math.cos(ph * DEG); let clear = true;
+      for (let k = 1; k <= 7; k++) { const f = k / 7 * R, h = hAt(c[0] + f * sp * Math.sin(p.th), c[2] + f * sp * Math.cos(p.th));
+        if (h > -9000 && h > ty + f * cp - 0.06 - 0.03 * k) { clear = false; break; } }
+      if (clear) { phT = ph; break; }
+    }
+    if (snap || p.ph == null) p.ph = phT; else p.ph += (phT - p.ph) * Math.min(1, dt * (phT < p.ph ? 5 : 1.2));
+    mv.cameraTarget = `${c[0].toFixed(3)}m ${ty.toFixed(3)}m ${c[2].toFixed(3)}m`;
+    mv.cameraOrbit = `${(p.th / DEG).toFixed(2)}deg ${p.ph.toFixed(2)}deg ${R}m`;   // the viewer's own easing smooths the motion
+  }
+  function previewFrame(now){
+    const p = PLAYER; if (!p) return;
+    const dt = p.last ? Math.min(0.1, (now - p.last) / 1000) : 0; p.last = now;
+    if (p.playing) {
+      p.s = Math.min(p.len, p.s + p.speed * SPEEDS[p.sp] * dt);
+      previewCamera(dt, false);
+      if (p.s >= p.len) p.playing = false;
+      previewUI();
+    }
+    p.raf = requestAnimationFrame(previewFrame);
+  }
+  function startPreview(t){
+    if (!t) return;
+    if (PLAYER) stopPreview(true);
+    if (INSIDE) setMode(false, LEVEL, { keepCamera: true });
+    const isWalk = t.kind === 'walk';
+    if (!isWalk) {
+      if (!TRAILMODE) setTrails(true, { keepCamera: true });
+      const cb = tcard.querySelector(`input[data-ly="trails${t.phase}"]`); if (cb && !cb.checked) { cb.checked = true; cb.onchange(); }
+    }
+    const o0 = mv.getCameraOrbit(), t0 = mv.getCameraTarget();
+    const cam = { orbit: `${o0.theta}rad ${o0.phi}rad ${o0.radius}m`, target: `${t0.x}m ${t0.y}m ${t0.z}m` };
+    const g = pathPrep(t, false); closePanel();
+    const len = g.cum[g.cum.length - 1], dur = Math.max(16, Math.min(80, len / 2.4));   // seconds at 1×; long trails move faster
+    PLAYER = { t, g, cam, isWalk, r: t.cameraRadius || PREVIEW_R, rev: false, sp: 0, s: 0, len, speed: len / dur, playing: true, last: 0, th: null, ph: null, raf: 0 };
+    stage.classList.add('playing'); layersEl.classList.remove('open');
+    document.getElementById('plRev').hidden = !!t.oneWay; document.getElementById('plSpeed').textContent = '1×';
+    document.getElementById('plTitle').textContent = isWalk ? t.title : `${t.title} · ${t.type}`;
+    mv.interpolationDecay = 120; mv.minCameraOrbit = 'auto 6deg 1m'; mv.maxFieldOfView = PREVIEW_FOV + 'deg'; mv.fieldOfView = PREVIEW_FOV + 'deg';
+    userMoved = true; plToggle.dataset.k = '';
+    previewCamera(0, true); previewUI();
+    PLAYER.raf = requestAnimationFrame(previewFrame);
+    if (EMBEDDED) parent.postMessage({ type: 'trpl:preview', id: t.id, playing: true }, '*');
+  }
+  function stopPreview(silent){
+    const p = PLAYER; if (!p) return;
+    cancelAnimationFrame(p.raf); PLAYER = null; stage.classList.remove('playing');
+    mv.interpolationDecay = 180; mv.fieldOfView = START_FOV; mv.maxFieldOfView = START_FOV; mv.minCameraOrbit = `auto 6deg ${MIN_R}m`;
+    if (!silent && !p.isWalk) openTrail(p.t, true);                // back to the overview of that trail
+    else if (!silent) {                                            // a campus walk: back to where the visitor was
+      mv.cameraTarget = p.cam.target; mv.cameraOrbit = p.cam.orbit;
+      const poi = !TRAILMODE && POIS.find(x => x.id === p.t.poi);
+      if (poi) openPanel(poi, mv.querySelector('[slot="hotspot-poi-' + poi.id + '"]'));
+    }
+    if (EMBEDDED) parent.postMessage({ type: 'trpl:preview', id: p.t.id, playing: false }, '*');
+  }
+  plToggle.onclick = () => { const p = PLAYER; if (!p) return;
+    if (p.s >= p.len) { p.s = 0; p.playing = true; p.last = 0; previewCamera(0, true); }
+    else { p.playing = !p.playing; p.last = 0; if (p.playing) previewCamera(0, true); }
+    previewUI(); };
+  document.getElementById('plClose').onclick = () => stopPreview();
+  document.getElementById('plSpeed').onclick = (e) => { const p = PLAYER; if (!p) return; p.sp = (p.sp + 1) % SPEEDS.length; e.currentTarget.textContent = SPEEDS[p.sp] + '×'; };
+  document.getElementById('plRev').onclick = () => { const p = PLAYER; if (!p || p.t.oneWay) return;      // walk it the other way from the same spot
+    p.rev = !p.rev; p.g = pathPrep(p.t, p.rev); p.s = p.len - p.s; previewCamera(0, true); previewUI(); };
+  function previewSeek(f){ const p = PLAYER; if (!p) return; p.s = Math.max(0, Math.min(1, f)) * p.len; previewCamera(0, true); previewUI(); }
+  plTrack.addEventListener('pointerdown', (e) => { const r = plTrack.getBoundingClientRect(); previewSeek((e.clientX - r.left) / r.width);
+    const mvh = ev => previewSeek((ev.clientX - r.left) / r.width), up = () => { removeEventListener('pointermove', mvh); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', mvh); addEventListener('pointerup', up); });
+  plTrack.addEventListener('keydown', (e) => { const p = PLAYER; if (!p) return;
+    if (e.key === 'ArrowRight') previewSeek(p.s / p.len + 0.05); else if (e.key === 'ArrowLeft') previewSeek(p.s / p.len - 0.05); });
+  document.addEventListener('keydown', (e) => { if (PLAYER && e.key === ' ' && !/^(BUTTON|INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); plToggle.onclick(); } });
+  // Dragging the map during a preview pauses it so the visitor can look around; Play picks the trail back up.
+  mv.addEventListener('pointerdown', () => { if (PLAYER && PLAYER.playing) { PLAYER.playing = false; previewUI(); } });
+
+  function trailsStart(){
+    if (!modelReady || !trailsReady || trailsStarted) return;
+    trailsStarted = true; applyVisibility();
+    const t = params.get('trail') && trailById(params.get('trail'));
+    const w = params.get('walk') && WALKS.find(x => x.id === params.get('walk'));
+    if (w) setTimeout(() => startPreview(w), 400);
+    else if (t) { setTrails(true, { keepCamera: true }); openTrail(t, !initial); if (params.has('play')) setTimeout(() => startPreview(t), 400); }
+    else if (params.has('trails') || (initial && initial.mode === 3)) setTrails(true, { keepCamera: !!initial });
+  }
+  mv.addEventListener('load', () => setTimeout(trailsStart, 300));
+  fetch('trails.json', { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { TRAILS = d.trails || []; WALKS = d.walks || []; NETWORK = d.network || ''; renderTrails(); renderTrailList(); trailsReady = true; trailsStart(); })
+    .catch(() => { stage.classList.add('no-trails'); });
 
   // ---------- Coordinate picker (authoring: add ?edit to the URL) ----------
   const picker = document.getElementById('picker');
