@@ -802,8 +802,8 @@
     show(groups.L2, INSIDE && LEVEL === 2);
     show(groups.route, INSIDE && LEVEL === 1 && stage.classList.contains('ly-route'));
     const sc = threeScene();
-    if (sc) {   // trails: one node per trail (TRAIL_<id>), shown in the Trails view by phase
-      const on = ph => TRAILMODE && !INSIDE && stage.classList.contains('ly-trails' + ph);
+    if (sc) {   // trails: one node per trail (TRAIL_<id>), shown outside and in the Trails view, by phase
+      const on = ph => !INSIDE && stage.classList.contains('ly-trails' + ph);
       show(sc.getObjectByName('TRAILS'), false);
       TRAILS.forEach(t => show(sc.getObjectByName('TRAIL_' + t.id), on(t.phase)));
       ['TRAIL_HUBS', 'TRAIL_HUBS_rim'].forEach(n => show(sc.getObjectByName(n), on(1) || on(2)));
@@ -1152,6 +1152,34 @@
   document.addEventListener('keydown', (e) => { if (PLAYER && e.key === ' ' && !/^(BUTTON|INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); plToggle.onclick(); } });
   // Dragging the map during a preview pauses it so the visitor can look around; Play picks the trail back up.
   mv.addEventListener('pointerdown', () => { if (PLAYER && PLAYER.playing) { PLAYER.playing = false; previewUI(); } });
+
+  // Outside view: the trail lines are drawn but carry no markers. Clicking a line switches to the Trails view on that trail.
+  function trailNear(pos, tol){
+    let best = null, bd = tol * tol;
+    TRAILS.forEach(t => { if (!stage.classList.contains('ly-trails' + t.phase)) return;
+      for (let i = 0; i < t.path.length; i++) { const p = t.path[i], dx = p[0] - pos.x, dz = p[2] - pos.z, dy = (p[1] - pos.y) * 2, d = dx*dx + dz*dz + dy*dy;
+        if (d < bd) { bd = d; best = t; } } });
+    return best;
+  }
+  function trailAtPoint(cx, cy){
+    if (INSIDE || PLAYER || !TRAILS.length) return null;
+    const hit = mv.positionAndNormalFromPoint(cx, cy); if (!hit || !hit.position) return null;
+    return trailNear(hit.position, Math.max(0.3, mv.getCameraOrbit().radius * 0.012));   // a little slack that grows as the view pulls back
+  }
+  let tDown = null;
+  mv.addEventListener('pointerdown', (e) => { tDown = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  mv.addEventListener('pointerup', (e) => {
+    const d = tDown; tDown = null;
+    if (!d || TRAILMODE || e.button > 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 600) return;   // a click, not a drag
+    if (e.target !== mv) return;                                    // not on a marker
+    const t = trailAtPoint(e.clientX, e.clientY); if (t) openTrail(t, true);
+  });
+  let hoverT = 0;
+  mv.addEventListener('pointermove', (e) => {                     // pointer cursor over a trail line (mouse only, throttled)
+    if (e.pointerType !== 'mouse' || e.buttons || TRAILMODE) { if (mv.style.cursor) mv.style.cursor = ''; return; }
+    const now = performance.now(); if (now - hoverT < 120) return; hoverT = now;
+    mv.style.cursor = (e.target === mv && trailAtPoint(e.clientX, e.clientY)) ? 'pointer' : '';
+  });
 
   function trailsStart(){
     if (!modelReady || !trailsReady || trailsStarted) return;

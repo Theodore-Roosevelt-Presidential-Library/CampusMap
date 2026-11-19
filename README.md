@@ -73,6 +73,7 @@ These sit on the model's simplified facades, so they show where the features are
 
 **Outside | Inside | Trails** (top center): *Trails* pulls back to show the whole trail network, north up like the printed plan, and opens the trails card on the left.
 
+- **From Outside:** the trail lines are drawn in the Outside view too, without number markers. Clicking a line switches to the Trails view on that trail.
 - **Trails card:** Phase 1 and Phase 2 switches, the list of trails with a preview button for each, the two campus walks, and the legend.
 - **Difficulty** uses the ski-area symbols: green circle (beginner), blue square (intermediate), black diamond (advanced). Line colour matches. Dashed lines are hike only; dash-dot lines with arrows are one-way downhill mountain bike trails. Phase 2 trails are drawn lighter, with a dashed outline on the number.
 - **Phases** (set in `tools/trails/build_geometry.py`, `PHASE1`): 104, 105, 106 and 108 are Phase 1. The rest are Phase 2, planned to open later in 2027.
@@ -87,7 +88,7 @@ These sit on the model's simplified facades, so they show where the features are
 1. **Source.** Trail lines, junctions, uses and difficulty come from the *Trail Concept Plan* (Trail Solutions / IMBA, February 2026), read as vector line work from the PDF. It is a planning-level drawing; replace it with as-built GIS or GPS lines when they exist and re-run the scripts.
 2. **Terrain extension.** The original terrain stopped short of the east end of trail 204 and the north loop of trail 200. `TERRAIN_EXT` extends it north and east (to Chateau de Mores) from the USGS 3DEP lidar elevation model (public domain, EPSG:26913, sampled at about 2.8 m). The model's terrain was matched to the lidar (median difference 0.3 m outside the graded campus), and the small mismatch at the seam is blended out over about 30 m.
 3. **Registration.** The plan PDF was matched to the same lidar by its hillshade base. One finding matters for future work: in this model the built campus (boardwalk, building, drives) is about 5% larger than the terrain it sits on and slightly offset, so a single fit cannot place a line correctly against both. Trails use a campus fit near the boardwalk and building and the terrain fit out on the buttes, blended over about 75 m (`fit_campus.py`, `campus_fit.json`). Lengths and elevation figures come from the plan and the lidar, not from the blended positions.
-4. **Model nodes.** `TRAILS > TRAIL_<id>` (one per trail, so phases can be switched), `TRAIL_HUBS` (junctions) and `TERRAIN_EXT`. The viewer hides the trails outside the Trails view.
+4. **Model nodes.** `TRAILS > TRAIL_<id>` (one per trail, so phases can be switched), `TRAIL_HUBS` (junctions) and `TERRAIN_EXT`. The viewer hides the trails inside the Library.
 5. **Walks.** Centre lines for the boardwalk and roof path are thinned from their meshes in the model (`build_walks.py`).
 
 **Known approximations:**
