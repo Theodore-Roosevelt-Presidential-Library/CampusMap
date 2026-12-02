@@ -34,6 +34,19 @@ def prism(mat, geom, y0, y1):
         for r in rings:
             for a, b in zip(r, r[1:] + r[:1]):
                 add(mat, [a[0], y0, a[1], a[0], y1, a[1], b[0], y1, b[1], b[0], y0, b[1]], [0, 1, 2, 0, 2, 3])
+REGIONS = []
+def region(outline):
+    """Close the solids drawn so far into one region; the viewer cuts the older mesh away inside its (convex) outline."""
+    hull = outline.convex_hull
+    REGIONS.append({'level': 1, 'replace': [[round(x, 3), round(z, 3)] for x, z in list(hull.exterior.coords)[:-1]],
+                    'solids': [{'mat': m, 'pos': P, 'idx': I} for m, (P, I) in OUT.items()]})
+    print(len(REGIONS), {m: len(I) // 3 for m, (P, I) in OUT.items()}); OUT.clear()
+def earth_wall(line, w=0.04, clip=None):
+    """A rammed-earth wall along a centre line, drawn in bands the way the real walls show their layers."""
+    g = LineString(line).buffer(w, cap_style=2, join_style=1)
+    if clip is not None: g = g.intersection(clip)
+    n = 5
+    for i in range(n): prism('earthA' if i % 2 == 0 else 'earthB', g, Y1 + H * 1.25 * i / n, Y1 + H * 1.25 * (i + 1) / n)
 def wall(mat, a, b, gaps=(), w=0.014, y0=Y1, y1=Y1 + H):
     """A straight wall from a to b, with door gaps given as (t0, t1) fractions of its length."""
     a, b = np.array(a, float), np.array(b, float); cuts = [0.0] + [t for g in gaps for t in g] + [1.0]
@@ -89,10 +102,24 @@ wall('partition', (-26.31, -75.10), (-25.78, -74.60))                           
 wall('partition', (-25.30, -75.12), (-25.78, -74.60), gaps=[(0.70, 0.90)])                         # Classroom 1, hall side
 wall('partition', (-25.78, -74.60), (-26.50, -73.93), gaps=[(0.16, 0.34)])                         # Classroom 2, hall side
 
-hull = FOOT.union(VEST).convex_hull.buffer(0.2, join_style=2)
-out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.',
-       'level': 1, 'replace': [[round(x, 3), round(z, 3)] for x, z in list(hull.exterior.coords)[:-1]],
-       'solids': [{'mat': m, 'pos': P, 'idx': I} for m, (P, I) in OUT.items()]}
+region(FOOT.union(VEST).buffer(0.2, join_style=2))
+
+# ================= West Wing, north-east end: Museum Store, Exhibit Exit, end of the galleries =================
+# Visitors leave the last gallery (The People's Library) by the Exhibit Exit, a passage between two rammed-earth walls that opens
+# into the Main Lobby. The Museum Store is on the far side of the east wall; a solid wall separates it from the galleries.
+R = Polygon([(-27.00, -78.55), (-25.15, -78.50), (-24.30, -79.60), (-24.13, -80.00), (-24.58, -80.85), (-25.95, -80.05)])
+prism('concrete', R.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
+W_EARTH = [(-26.57, -78.62), (-26.40, -78.90), (-26.32, -79.30), (-26.24, -79.60), (-26.02, -79.93), (-25.95, -80.03)]
+E_EARTH = [(-25.50, -78.75), (-25.70, -79.05), (-25.84, -79.35), (-25.85, -79.55), (-25.76, -79.68)]
+prism('mass', Polygon([(-27.05, -78.82), (-25.97, -80.03)] + W_EARTH[::-1][1:]).intersection(R), Y1, Y1 + H)          # electrical and storage
+prism('mass', Polygon([(-25.25, -80.15), (-25.13, -79.82), (-24.65, -79.95), (-24.85, -80.62)]), Y1, Y1 + H)        # store back of house
+earth_wall(W_EARTH, clip=R); earth_wall(E_EARTH, clip=R)
+wall('wood', (-25.74, -79.64), (-25.30, -79.76), w=0.03, y1=Y1 + 0.09)                                               # store display counter
+wall('gallery', (-25.50, -79.92), (-24.60, -80.83), w=0.02)                                                          # the wall between the store and the galleries
+wall('gallery', (-25.97, -80.03), (-25.76, -80.19), w=0.02)
+region(R.buffer(0.02, join_style=2))
+
+out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'regions': REGIONS}
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'plan3d.json')
 json.dump(out, open(path, 'w'), separators=(',', ':'))
-print({m: len(I) // 3 for m, (P, I) in OUT.items()}, os.path.getsize(path), 'bytes')
+print(os.path.getsize(path), 'bytes')

@@ -185,6 +185,11 @@ for k, s in SEGS.items():
 # ---- galleries: follow the recommended route (tools/interior/route_cm.json) from Orientation, in order ----
 route = [fix(*p) for p in json.load(open(os.path.join(HERE, '..', 'interior', 'route_cm.json')))]
 route = resample(chaikin(rdp([(x, Y_L1, z) for x, z in route], 0.035), 2), 0.08)
+# The traced route ends by cutting through the Museum Store. Visitors actually leave the last gallery (The People's Library) by the
+# Exhibit Exit, between the two rammed-earth walls, into the Main Lobby (sheet A201).
+_last = next(s for s in interior['stops'] if s.get('label') == '28'); _lx, _, _lz = map(float, _last['position'].split())
+_cut = min(range(len(route)), key=lambda i: (route[i][0] - _lx) ** 2 + (route[i][2] - _lz) ** 2)
+route = route[:_cut + 1] + resample(chaikin([route[_cut]] + [(x, Y_L1, z) for x, z in [(-25.75, -80.45), (-25.66, -80.08), (-25.95, -79.75), (-26.08, -79.35), (-26.12, -78.95), (-26.2, -78.6)]], 2), 0.08)[1:]
 order = [s for s in interior['stops'] if s['kind'] in ('gallery', 'narrative')]
 SEQ = ['1', '2', '3', 'A', '4', '5', '6', '7', '8', 'B', '9', '10', '11', '12', '13', '14', '15', '16', 'C', '17', '18', '19', '20', '21',
        '22', '23', 'D', '24', '25', '26', '27', '28']        # walking order, from tools/interior/route.py
@@ -219,6 +224,7 @@ DOORS = [
   dict(id='elevator-2', at=(-24.585, -76.108), dir=(0.83, -0.555), ft=4, level=2),
   dict(id='auditorium-west', at=(-24.622, -76.565), dir=(0.78, -0.625), ft=6, level=1),
   dict(id='auditorium-south', at=(-23.508, -75.426), dir=(-0.473, -0.881), ft=6, level=1),
+  dict(id='exhibit-exit', at=(-25.63, -80.06), dir=(-0.74, 0.67), ft=8, level=1),
   dict(id='auditorium-north', at=(-24.10, -77.107), dir=(0.543, 0.84), ft=6, level=1),
 ]
 r3 = lambda p: [round(p[0], 3), round(p[1], 3)]
