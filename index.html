@@ -1589,7 +1589,7 @@
 
   // Rooms redrawn from the construction drawings (plan3d.json): the older interior mesh is cut away inside the "replace" outline and
   // the new floors, blocks, walls, stairs and seating are added as plain solids.
-  const PLAN_MAT = { concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x9a6f50, seat: 0x5e2b3c, step: 0xcfcbc2, gallery: EARTH, earthA: 0xc39a63, earthB: 0xb48a55, table: 0xd2a56a, stool: 0x2f2c2a, chair: 0x8a6a48, leather: 0xa5612f, char: 0x2e2a27, fire: 0xff7a1a, deck: 0x8b6f57 };
+  const PLAN_MAT = { concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x9a6f50, seat: 0x5e2b3c, step: 0xcfcbc2, gallery: EARTH, earthA: 0xc39a63, earthB: 0xb48a55, table: 0xd2a56a, stool: 0x2f2c2a, chair: 0x8a6a48, leather: 0xa5612f, char: 0x2e2a27, fire: 0xff7a1a, deck: 0x8b6f57, slat: 0x8a6a4a };
 
   function clipInterior(hull){
     const sc = threeScene(), host = sc && (sc.target || sc.getObjectByName('Target')), L1 = sc && sc.getObjectByName('INT_L1'); if (!host || !L1) return;

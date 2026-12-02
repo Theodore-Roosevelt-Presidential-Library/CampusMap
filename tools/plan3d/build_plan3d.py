@@ -62,10 +62,10 @@ def wall(mat, a, b, gaps=(), w=0.014, y0=Y1, y1=Y1 + H):
     a, b = np.array(a, float), np.array(b, float); cuts = [0.0] + [t for g in gaps for t in g] + [1.0]
     for t0, t1 in zip(cuts[::2], cuts[1::2]):
         if t1 - t0 > 1e-3: prism(mat, LineString([a + (b - a) * t0, a + (b - a) * t1]).buffer(w, cap_style=2), y0, y1)
-def steps(mat, a, b, w, rise, n=7):
+def steps(mat, a, b, w, rise, n=7, base=0.0):
     a, b = np.array(a, float), np.array(b, float)
     for i in range(n):
-        prism(mat, LineString([a + (b - a) * i / n, a + (b - a) * (i + 1) / n]).buffer(w, cap_style=2), Y1, Y1 + rise * (i + 1) / n)
+        prism(mat, LineString([a + (b - a) * i / n, a + (b - a) * (i + 1) / n]).buffer(w, cap_style=2), Y1, Y1 + base + rise * (i + 1) / n)
 def sector(c, r0, r1): return Point(c).buffer(r1, 48).difference(Point(c).buffer(r0, 48)) if r0 > 0 else Point(c).buffer(r1, 48)
 lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
@@ -91,12 +91,15 @@ prism('concrete', FOOT.union(VEST).difference(AUD), Y1 - 0.004, Y1 + 0.002)
 prism('mass', blocks.difference(AUD), Y1, Y1 + H)
 # East Stair A, the stair to the upper floor: steps between walls, entered from the classroom hall. Storage stays a plain block.
 M1 = Polygon([(-25.90, -75.62), (-25.61, -75.99), (-24.98, -75.42), (-25.30, -75.12)])
-SA0, SA1 = (-25.21, -75.24), (-25.50, -75.68)
-strip = LineString([SA0, SA1]).buffer(0.085, cap_style=2).intersection(M1)
+SA0, SA1, SA2 = (-25.20, -75.23), (-25.09, -75.35), (-25.40, -75.70)          # an L: in from the hall door, then left and up along the lobby wall
+strip = LineString([SA0, SA1, SA2]).buffer(0.07, cap_style=2, join_style=2).intersection(M1)
 prism('mass', M1.difference(strip.buffer(0.012)), Y1, Y1 + H)
-steps('step', SA0, SA1, 0.065, H, n=10)
-_sd = np.array([SA1[0] - SA0[0], SA1[1] - SA0[1]]); _sd /= np.hypot(*_sd); _sn = np.array([-_sd[1], _sd[0]]) * 0.08
-for sg in (-1, 1): wall('partition', np.array(SA0) + _sn * sg, np.array(SA1) + _sn * sg)
+steps('step', SA0, SA1, 0.065, 0.06, n=3); prism('step', Point(SA1).buffer(0.07, 1), Y1, Y1 + 0.06)
+steps('step', SA1, SA2, 0.065, H - 0.06, n=9, base=0.06)
+# Classroom front: timber slats with punched windows, not a full glass wall (from the exterior photographs)
+CF0, CF1 = FACE0, (-25.90, -75.62)
+wall('slat', CF0, CF1, gaps=[(0.12, 0.30), (0.42, 0.60), (0.70, 0.88)], w=0.016, y1=Y1 + 0.36)
+wall('slat', CF0, CF1, w=0.016, y1=Y1 + 0.08)
 # Public restrooms and the coat check, off the classroom hall: rooms with partitions and door gaps, no fixtures
 RA, RB, RC, RD, RE = (-24.99, -75.11), (-24.88, -75.28), (-24.12, -74.62), (-24.45, -73.95), (-25.72, -74.28)
 _hd = np.array([RE[0] - RA[0], RE[1] - RA[1]]); HL = float(np.hypot(*_hd)); _hd /= HL; _hp = np.array([0.75, 0.66])               # along the hall; into the block
@@ -231,8 +234,7 @@ def chairs(a, b, n, facing):
     for i in range(n):
         c = np.array(lerp(a, b, (i + 0.5) / n))
         box('chair', c, f, 0.028, 0.026, Y1, Y1 + 0.013); box('chair', c - f * 0.028, (-f[1], f[0]), 0.026, 0.005, Y1, Y1 + 0.04)
-chairs((-24.72, -79.02), (-23.80, -78.30), 9, (0.72, -0.69) if False else (-0.69, -0.72))                           # along the north edge, looking out
-chairs((-24.62, -77.50), (-24.12, -78.02), 6, (-0.77, -0.63))                                                       # along the glass by the Auditorium
+chairs((-24.72, -79.02), (-23.80, -78.30), 10, (0.615, -0.787))                                                     # along the north edge, facing out to the national park
 region()
 
 # ================= The People's Library: low dark seating blocks facing the windows to the national park =================
@@ -247,6 +249,31 @@ table((-26.58, -74.62), FD, 0.16, y=Y2, stools=6, mat='table', seat='leather')  
 box('table', (-24.95, -75.95), (0.74, 0.67), 0.06, 0.025, Y2, Y2 + 0.03)                                            # reception: the island
 for i in range(3): box('stool', np.array((-24.95, -75.95)) + np.array([0.74, 0.67]) * (i - 1) * 0.04 + np.array([-0.67, 0.74]) * 0.04, (1, 0), 0.008, 0.008, Y2, Y2 + 0.02)
 region(level=2)
+
+# ================= West side: Loss gallery, its patio alcove, and the stair down from the roof =================
+# Loss is a round room. A vestibule on its far side opens onto a small walled patio; beside the patio a long outdoor stair comes
+# down from the roof walk to the ground. Read off sheet A201 at small scale, so positions are approximate.
+WH = Polygon([(-33.55, -80.40), (-33.90, -81.25), (-33.25, -82.03), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
+prism('concrete', WH.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
+LC = (-32.15, -81.00)
+ring = Point(LC).buffer(0.42, 48).difference(Point(LC).buffer(0.39, 48))
+def gap(ang, half=18):
+    a0, a1 = np.radians(ang - half), np.radians(ang + half)
+    return Polygon([LC] + [(LC[0] + 0.8 * np.cos(t), LC[1] + 0.8 * np.sin(t)) for t in np.linspace(a0, a1, 8)])
+prism('gallery', ring.difference(gap(52)).difference(gap(225)), Y1, Y1 + H)                                          # entry from Memory Train; way out to the vestibule
+prism('mass', Polygon([(-32.45, -81.60), (-32.40, -81.95), (-31.72, -81.10)]).intersection(WH), Y1, Y1 + H)
+prism('mass', Polygon([(-33.55, -80.40), (-33.52, -80.47), (-32.47, -80.47), (-32.45, -80.30)]), Y1, Y1 + H)
+steps('step', (-33.50, -80.62), (-32.55, -80.62), 0.12, 0.36, n=16)                                                 # the roof stair, climbing east
+for dz in (-0.135, 0.135): wall('slat', (-33.52, -80.62 + dz), (-32.50, -80.62 + dz), w=0.014, y1=Y1 + 0.36)
+GLASS.append([(-33.42, -80.86), (-32.62, -81.52)])                                                                  # glass between the vestibule and the patio
+wall('slat', (-33.50, -80.80), (-33.92, -81.25), w=0.014, y1=Y1 + 0.12); wall('slat', (-33.92, -81.25), (-33.27, -82.03), w=0.014, y1=Y1 + 0.12)   # patio wall
+region(WH.buffer(0.02, join_style=2))
+
+# ================= Final Years: the splayed window in the north wall =================
+GLASS.append([(-27.62, -83.47), (-27.26, -83.20)])
+DROP.append([(-28.60, -84.40), (-28.15, -84.03)])                                                                   # the model puts this window two rooms too far west
+wall('slat', (-28.60, -84.40), (-28.15, -84.03), w=0.016, y1=Y1 + 0.36)
+region()
 
 out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'glass': [[[round(x, 3), round(z, 3)] for x, z in g] for g in GLASS], 'drop': [[[round(x, 3), round(z, 3)] for x, z in g] for g in DROP], 'regions': REGIONS}
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'plan3d.json')
