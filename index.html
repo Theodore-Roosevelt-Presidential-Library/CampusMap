@@ -957,7 +957,9 @@
     if (!ref || !ref.geometry || !host) return null;
     const Geo = ref.geometry.constructor, Attr = ref.geometry.getAttribute('position').constructor, out = [], sills = new Map();
     const src = []; ['building', 'EXT_glazing', 'EXT_frames'].forEach(n => { const o = sc.getObjectByName(n); if (o) o.traverse(m => { if (m.isMesh && m.name !== 'building_1') src.push(m); }); });
-    host.updateWorldMatrix(true, false); const inv = host.matrixWorld.clone().invert(), panes = [];
+    host.updateWorldMatrix(true, false); const inv = host.matrixWorld.clone().invert(), panes = [], extra = [];
+    ((PLAN && PLAN.glass) || []).forEach(line => { for (let i = 0; i + 1 < line.length; i++) { const e = [line[i][0], line[i][1], line[i + 1][0], line[i + 1][1]];   // glass the model lacks
+      panes.push(e); sills.set('x' + e.join(), [e[0], e[1], e[2], e[3], 1.179]); extra.push([e[0], e[1], e[2], e[3], 0.004, 1.179, CUT_Y]); } });
     const isGlass = m => /window|glaz/i.test(m.name); src.sort((a, b) => isGlass(b) - isGlass(a));                      // glass first, so walls can be checked against it
     // The model draws the timber screens in front of the glass as solid walls. Where a wall face lies along a pane of glass, the glass wins.
     const onGlass = (x, z) => panes.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz, t = Math.max(0.02, Math.min(0.98, ((x - ax) * dx + (z - az) * dz) / L2)); return Math.hypot(x - ax - dx * t, z - az - dz * t) < 0.075; });
@@ -993,6 +995,7 @@
       const n = Math.max(1, Math.round(L / 0.16)), dx = (bx - ax) / L, dz = (bz - az) / L;
       for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; posts.push([x - dx * PW, z - dz * PW, x + dx * PW, z + dz * PW, PW, y, CUT_Y]); }
       posts.push([ax, az, bx, bz, PW * 0.8, CUT_Y - 0.014, CUT_Y + 0.004], [ax, az, bx, bz, PW * 0.8, y, y + 0.012]); });
+    if (extra.length) { const b = dirBoxes(extra), gm = dirSolid(b.pos, b.idx, GLASS, { glow: 0.1 }); if (gm) { gm.material.transparent = true; gm.material.opacity = 0.26; gm.material.depthWrite = false; gm.renderOrder = 5; gm.name = 'CUTAWAY_glass_extra'; out.push(gm); } }
     if (posts.length) { const b = dirBoxes(posts), pm = dirSolid(b.pos, b.idx, TIMBER, { glow: 0.12 }); if (pm) { pm.name = 'CUTAWAY_mullions'; out.push(pm); } }
     return out;
   }
@@ -1000,7 +1003,8 @@
     groups = groups || collectGroups(); if (!groups) return;
     groups.shell.forEach(o => show(o, !INSIDE));
     fixInterior(); if (INSIDE) buildPlan();
-    if (INSIDE && !cutaway) { try { cutaway = buildCutaway() || []; } catch (_) { cutaway = []; } }
+    if (INSIDE && cutaway && cutaway.noPlan && PLAN) { cutaway.forEach(m => { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }); cutaway = null; }   // rebuild once the redrawn rooms are in
+    if (INSIDE && !cutaway) { try { cutaway = buildCutaway() || []; } catch (_) { cutaway = []; } cutaway.noPlan = !PLAN; }
     if (cutaway) cutaway.forEach(m => { m.visible = INSIDE; });
     show(groups.L1, INSIDE);
     show(groups.L2, INSIDE && LEVEL === 2);

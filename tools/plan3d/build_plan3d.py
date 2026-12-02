@@ -34,7 +34,7 @@ def prism(mat, geom, y0, y1):
         for r in rings:
             for a, b in zip(r, r[1:] + r[:1]):
                 add(mat, [a[0], y0, a[1], a[0], y1, a[1], b[0], y1, b[1], b[0], y0, b[1]], [0, 1, 2, 0, 2, 3])
-REGIONS = []
+REGIONS = []; GLASS = []
 def region(outline):
     """Close the solids drawn so far into one region; the viewer cuts the older mesh away inside its (convex) outline."""
     hull = outline.convex_hull
@@ -102,7 +102,12 @@ wall('partition', (-26.31, -75.10), (-25.78, -74.60))                           
 wall('partition', (-25.30, -75.12), (-25.78, -74.60), gaps=[(0.70, 0.90)])                         # Classroom 1, hall side
 wall('partition', (-25.78, -74.60), (-26.50, -73.93), gaps=[(0.16, 0.34)])                         # Classroom 2, hall side
 
-region(FOOT.union(VEST).buffer(0.2, join_style=2))
+# Cut the older mesh a little past the Breezeway face (it has stray blocks there) but only just past the other sides.
+PUSH = Polygon([FACE0, FACE1, (FACE1[0] - 0.158, FACE1[1] - 0.123), (FACE0[0] - 0.158, FACE0[1] - 0.123)])
+# The north corner beside the Auditorium is glass with a door (the model draws it as a solid wall).
+GLASS.append([FACE1, (-24.53, -77.39), (-23.73, -77.93), (-23.49, -78.02), (-23.36, -78.01), (-23.03, -77.80)])
+PUSH_N = Polygon([FACE1, (-23.03, -77.80), (-22.85, -78.10), (-23.50, -78.35), (-24.60, -77.70)])                     # and past the north corner
+region(FOOT.union(VEST).union(PUSH).union(PUSH_N).buffer(0.03, join_style=2))
 
 # ================= West Wing, north-east end: Museum Store, Exhibit Exit, end of the galleries =================
 # Visitors leave the last gallery (The People's Library) by the Exhibit Exit, a passage between two rammed-earth walls that opens
@@ -119,7 +124,7 @@ wall('gallery', (-25.50, -79.92), (-24.60, -80.83), w=0.02)                     
 wall('gallery', (-25.97, -80.03), (-25.76, -80.19), w=0.02)
 region(R.buffer(0.02, join_style=2))
 
-out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'regions': REGIONS}
+out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'glass': [[[round(x, 3), round(z, 3)] for x, z in g] for g in GLASS], 'regions': REGIONS}
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'plan3d.json')
 json.dump(out, open(path, 'w'), separators=(',', ':'))
 print(os.path.getsize(path), 'bytes')
