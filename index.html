@@ -1529,7 +1529,7 @@
   }
   // Rooms redrawn from the construction drawings (plan3d.json): the older interior mesh is cut away inside the "replace" outline and
   // the new floors, blocks, walls, stairs and seating are added as plain solids.
-  const PLAN_MAT = { concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x8f6f55, seat: 0x7c2f2f, step: 0xcfcbc2, gallery: EARTH, earthA: 0xc39a63, earthB: 0xb48a55 };
+  const PLAN_MAT = { concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x8f6f55, seat: 0x7c2f2f, step: 0xcfcbc2, gallery: EARTH, earthA: 0xc39a63, earthB: 0xb48a55, table: 0xd2a56a, stool: 0x2f2c2a, chair: 0x8a6a48, leather: 0xa5612f, char: 0x2e2a27, fire: 0xff7a1a, deck: 0x8b6f57 };
 
   function clipInterior(hull){
     const sc = threeScene(), host = sc && (sc.target || sc.getObjectByName('Target')), L1 = sc && sc.getObjectByName('INT_L1'); if (!host || !L1) return;
@@ -1552,7 +1552,7 @@
   }
   function buildPlan(){
     if (planBuilt || !PLAN || !fixed) return; planBuilt = true;
-    (PLAN.regions || []).forEach(rg => { try { clipInterior(rg.replace); } catch (_) {}
+    (PLAN.regions || []).forEach(rg => { if (rg.replace) try { clipInterior(rg.replace); } catch (_) {}
       (rg.solids || []).forEach(sd => { const m = dirSolid(sd.pos, sd.idx, PLAN_MAT[sd.mat] || EARTH, { glow: 0.1 }); if (!m) return;
         m.name = 'PLAN_' + sd.mat; m.userData.level = rg.level || 1; planMeshes.push(m); }); });
   }

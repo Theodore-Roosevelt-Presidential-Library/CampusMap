@@ -35,10 +35,9 @@ def prism(mat, geom, y0, y1):
             for a, b in zip(r, r[1:] + r[:1]):
                 add(mat, [a[0], y0, a[1], a[0], y1, a[1], b[0], y1, b[1], b[0], y0, b[1]], [0, 1, 2, 0, 2, 3])
 REGIONS = []; GLASS = []
-def region(outline):
+def region(outline=None, level=1):
     """Close the solids drawn so far into one region; the viewer cuts the older mesh away inside its (convex) outline."""
-    hull = outline.convex_hull
-    REGIONS.append({'level': 1, 'replace': [[round(x, 3), round(z, 3)] for x, z in list(hull.exterior.coords)[:-1]],
+    REGIONS.append({'level': level, 'replace': [[round(x, 3), round(z, 3)] for x, z in list(outline.convex_hull.exterior.coords)[:-1]] if outline is not None else None,
                     'solids': [{'mat': m, 'pos': P, 'idx': I} for m, (P, I) in OUT.items()]})
     print(len(REGIONS), {m: len(I) // 3 for m, (P, I) in OUT.items()}); OUT.clear()
 def earth_wall(line, w=0.04, clip=None):
@@ -47,6 +46,17 @@ def earth_wall(line, w=0.04, clip=None):
     if clip is not None: g = g.intersection(clip)
     n = 5
     for i in range(n): prism('earthA' if i % 2 == 0 else 'earthB', g, Y1 + H * 1.25 * i / n, Y1 + H * 1.25 * (i + 1) / n)
+def box(mat, c, d, half_len, half_w, y0, y1):
+    """A box centred at c, lying along direction d."""
+    d = np.array(d, float); d /= np.hypot(*d); c = np.array(c, float)
+    prism(mat, LineString([c - d * half_len, c + d * half_len]).buffer(half_w, cap_style=2), y0, y1)
+def table(c, d, half_len, y=Y1, stools=4, mat='table', seat='stool'):
+    """A long table with a row of seats down each side."""
+    d = np.array(d, float); d /= np.hypot(*d); n = np.array([-d[1], d[0]]); c = np.array(c, float)
+    box(mat, c, d, half_len, 0.036, y + 0.02, y + 0.026); box(mat, c, d, half_len * 0.9, 0.008, y, y + 0.02)
+    for i in range(stools):
+        t = (i + 0.5) / stools * 2 - 1
+        for sgn in (-1, 1): box(seat, c + d * half_len * t + n * sgn * 0.062, d, 0.016, 0.016, y, y + 0.015)
 def wall(mat, a, b, gaps=(), w=0.014, y0=Y1, y1=Y1 + H):
     """A straight wall from a to b, with door gaps given as (t0, t1) fractions of its length."""
     a, b = np.array(a, float), np.array(b, float); cuts = [0.0] + [t for g in gaps for t in g] + [1.0]
@@ -116,6 +126,14 @@ wall('partition', (-26.31, -75.10), (-25.78, -74.60))                           
 wall('partition', (-25.30, -75.12), (-25.78, -74.60), gaps=[(0.70, 0.90)])                         # Classroom 1, hall side
 wall('partition', (-25.78, -74.60), (-26.50, -73.93), gaps=[(0.16, 0.34)])                         # Classroom 2, hall side
 
+# Classroom tables, in rows down each room (from the classroom rendering)
+FD = (0.616, -0.788); FN = np.array([0.788, 0.616])
+for c0, hl in (((-25.93, -75.22), 0.22), ((-26.28, -74.72), 0.17)):
+    for o in (-0.15, 0.0, 0.15): table(np.array(c0) + FN * o, FD, hl, stools=5, mat='table', seat='chair')
+# The fireplace at the far end of the lobby: a dark hearth wall with a long curved bench
+wall('char', lerp((-24.88, -75.28), (-24.12, -74.62), 0.72), (-24.12, -74.62), w=0.03)
+prism('char', LineString([(-24.50, -74.98), (-24.36, -74.84), (-24.20, -74.76), (-24.02, -74.74)]).buffer(0.03, cap_style=2, join_style=1), Y1, Y1 + 0.016)
+prism('fire', Point(-24.27, -74.77).buffer(0.018, 8), Y1, Y1 + 0.03)
 # Cut the older mesh a little past the Breezeway face (it has stray blocks there) but only just past the other sides.
 PUSH = Polygon([FACE0, FACE1, (FACE1[0] - 0.158, FACE1[1] - 0.123), (FACE0[0] - 0.158, FACE0[1] - 0.123)])
 # The north corner beside the Auditorium is glass with a door (the model draws it as a solid wall).
@@ -137,6 +155,66 @@ wall('wood', (-25.74, -79.64), (-25.30, -79.76), w=0.03, y1=Y1 + 0.09)          
 wall('gallery', (-25.50, -79.92), (-24.60, -80.83), w=0.02)                                                          # the wall between the store and the galleries
 wall('gallery', (-25.97, -80.03), (-25.76, -80.19), w=0.02)
 region(R.buffer(0.02, join_style=2))
+
+# ================= Main Lobby =================
+# The long wall on the gallery side is rammed earth, curving round at the entrance end. The ticketing desks stand along it and the
+# round timber benches sit by the Breezeway glass.
+LOB = Polygon([(-26.86, -76.64), (-26.46, -76.89), (-25.15, -78.50), (-27.00, -78.55), (-27.90, -77.33)])
+L_EARTH = [(-27.90, -77.33), (-27.65, -77.38), (-27.45, -77.55), (-26.98, -78.20)]
+prism('concrete', LOB.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
+prism('mass', Polygon(L_EARTH + [(-27.00, -78.55)]), Y1, Y1 + H)                                                    # security, behind the wall
+earth_wall(L_EARTH, clip=LOB.buffer(0.03))
+for t in (0.2, 0.5, 0.8):                                                                                           # membership, ticketing, information
+    c = np.array(lerp(L_EARTH[2], L_EARTH[3], t)) + np.array([0.82, 0.57]) * 0.10
+    box('table', c, (L_EARTH[3][0] - L_EARTH[2][0], L_EARTH[3][1] - L_EARTH[2][1]), 0.12, 0.03, Y1, Y1 + 0.03)
+BC = (-26.32, -77.78)                                                                                               # benches: a round one between two arcs
+prism('table', Point(BC).buffer(0.07, 24), Y1, Y1 + 0.014)
+ring = Point(BC).buffer(0.24, 40).difference(Point(BC).buffer(0.17, 40))
+for ang in (128, 308):
+    a0, a1 = np.radians(ang - 55), np.radians(ang + 55)
+    wedge = Polygon([BC] + [(BC[0] + 0.5 * np.cos(a), BC[1] + 0.5 * np.sin(a)) for a in np.linspace(a0, a1, 12)])
+    prism('table', ring.intersection(wedge), Y1, Y1 + 0.013)
+region(LOB.buffer(0.02, join_style=2))
+
+# ================= Salt+Scoria =================
+# A curved glass room at the end of the West Wing: the servery with its dark tile wall and timber counter on the inside, long shared
+# tables with stools across the floor, and a few lounge chairs by the glass (from the cafe renderings).
+CAFE = Polygon([(-27.90, -75.95), (-28.50, -75.50), (-28.75, -75.30), (-29.20, -75.17), (-29.55, -75.27), (-29.78, -75.45), (-30.03, -75.80),
+                (-29.95, -76.35), (-29.45, -76.60), (-28.85, -76.20)])
+prism('concrete', CAFE.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
+wall('char', (-29.95, -76.35), (-29.45, -76.60), w=0.02); wall('char', (-29.45, -76.60), (-28.85, -76.20), w=0.02); wall('char', (-30.03, -75.80), (-29.95, -76.35), w=0.02)
+wall('table', (-29.517, -76.50), (-28.917, -76.10), w=0.022, y1=Y1 + 0.03)                                          # servery counter
+wall('table', (-29.90, -76.25), (-29.517, -76.50), w=0.022, y1=Y1 + 0.03)
+for c in ((-29.55, -75.98), (-29.28, -75.86), (-29.02, -75.78), (-28.76, -75.80), (-28.50, -75.94), (-29.52, -75.66), (-29.22, -75.50), (-28.92, -75.48), (-28.62, -75.66)): table(c, (0.82, -0.57), 0.11, stools=0)
+for c in ((-28.30, -75.86), (-28.18, -75.94), (-28.42, -75.78)): box('chair', c, (0.8, -0.6), 0.028, 0.028, Y1, Y1 + 0.016)
+region(CAFE.buffer(0.02, join_style=2))
+
+# ================= Breezeway deck =================
+# The Breezeway is a timber deck that runs out past the north end of the building, with rows of rocking chairs facing the Badlands.
+DECK = Polygon([(-28.00, -75.90), (-27.23, -76.38), (-26.86, -76.64), (-26.46, -76.89), (-25.15, -78.50), (-24.60, -79.25), (-23.60, -78.25),
+                (-23.73, -77.93), (-24.53, -77.39), (-24.61, -77.26), (-26.46, -74.90), (-26.61, -74.71), (-26.72, -74.50), (-27.90, -75.00)])
+prism('deck', DECK, Y1 - 0.008, Y1 - 0.002)
+def chairs(a, b, n, facing):
+    f = np.array(facing, float); f /= np.hypot(*f)
+    for i in range(n):
+        c = np.array(lerp(a, b, (i + 0.5) / n))
+        box('chair', c, f, 0.028, 0.026, Y1, Y1 + 0.013); box('chair', c - f * 0.028, (-f[1], f[0]), 0.026, 0.005, Y1, Y1 + 0.04)
+chairs((-24.72, -79.02), (-23.80, -78.30), 9, (0.72, -0.69) if False else (-0.69, -0.72))                           # along the north edge, looking out
+chairs((-24.55, -77.52), (-23.83, -78.00), 7, (-0.56, -0.83))                                                       # along the glass by the Auditorium
+region()
+
+# ================= The People's Library: low dark seating blocks facing the windows to the national park =================
+for c, d, hl in (((-25.05, -80.95), (0.5, 0.86), 0.06), ((-25.22, -80.82), (0.9, 0.4), 0.05), ((-25.30, -81.02), (0.3, 0.95), 0.07),
+                 ((-25.12, -81.16), (0.8, 0.6), 0.05), ((-25.45, -80.90), (0.6, 0.8), 0.06), ((-25.42, -81.18), (1, 0.1), 0.05)):
+    box('char', c, d, hl, 0.04, Y1, Y1 + 0.014)
+region()
+
+# ================= Upper floor furniture =================
+Y2 = 1.659
+table((-26.58, -74.62), FD, 0.16, y=Y2, stools=6, mat='table', seat='leather')                                      # Executive Board Room: one long live-edge table
+box('table', (-24.95, -75.95), (0.74, 0.67), 0.06, 0.025, Y2, Y2 + 0.03)                                            # reception: the island
+for i in range(3): box('stool', np.array((-24.95, -75.95)) + np.array([0.74, 0.67]) * (i - 1) * 0.04 + np.array([-0.67, 0.74]) * 0.04, (1, 0), 0.008, 0.008, Y2, Y2 + 0.02)
+region(level=2)
 
 out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'glass': [[[round(x, 3), round(z, 3)] for x, z in g] for g in GLASS], 'regions': REGIONS}
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'plan3d.json')
