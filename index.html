@@ -1024,6 +1024,7 @@
     show(groups.route, routeOn && !routeLine); if (routeLine) routeLine.visible = routeOn;
     if (doorMeshes) doorMeshes.forEach(m => { m.visible = INSIDE && m.userData.level === LEVEL; });
     planMeshes.forEach(m => { m.visible = INSIDE && m.userData.level === LEVEL; });
+    try { buildSign(); } catch (_) {}
     const sc = threeScene();
     if (sc) {   // trails: one node per trail (TRAIL_<id>), shown outside and in the Trails view, by phase
       const on = ph => !INSIDE && stage.classList.contains('ly-trails' + ph);
@@ -1616,6 +1617,10 @@
       (rg.solids || []).forEach(sd => { const m = dirSolid(sd.pos, sd.idx, PLAN_MAT[sd.mat] || EARTH, { glow: 0.1 }); if (!m) return;
         m.name = 'PLAN_' + sd.mat; m.userData.level = rg.level || 1; planMeshes.push(m); }); });
   }
+  // The lettering on the arrival wall by the drop-off loop (sign.json, built by tools/sign): raised letters, shown in every view.
+  let SIGN = null, signMesh = null;
+  function buildSign(){ if (signMesh || !SIGN) return; signMesh = dirSolid(SIGN.pos, SIGN.idx, SIGN.color || 0xe6c18a, { glow: 0.25 }); if (signMesh) { signMesh.name = 'SIGN'; signMesh.visible = true; } }
+  fetch('sign.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { SIGN = d; applyVisibility(); }).catch(() => {});
   fetch('plan3d.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { PLAN = d; if (INSIDE) applyVisibility(); }).catch(() => {});
   // The recommended exhibit route, redrawn as even dashes with direction arrows from the smoothed line in directions.json.
   function buildRouteLine(){

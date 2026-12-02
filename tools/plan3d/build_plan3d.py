@@ -105,7 +105,11 @@ RA, RB, RC, RD, RE = (-24.99, -75.11), (-24.88, -75.28), (-24.12, -74.62), (-24.
 _hd = np.array([RE[0] - RA[0], RE[1] - RA[1]]); HL = float(np.hypot(*_hd)); _hd /= HL; _hp = np.array([0.75, 0.66])               # along the hall; into the block
 rp = lambda t, d: tuple(np.array(RA) + _hd * HL * t + _hp * d)
 _cn = np.array([-0.656, 0.755]) * 0.17
-prism('mass', Polygon([RB, RC, tuple(np.array(RC) + _cn), tuple(np.array(RB) + _cn)]), Y1, Y1 + H)                                 # coat check closet
+_rb, _rc = np.array(RB), np.array(RC)                                                                                              # coat check: an open counter in a dark recess (from the lobby photograph)
+cc = lambda t, d=0.0: tuple(_rb + (_rc - _rb) * t + _cn * d)
+prism('mass', Polygon([cc(0.62), cc(1.0), cc(1.0, 1), cc(0.62, 1)]), Y1, Y1 + H)
+wall('char', cc(0.0), cc(0.14)); wall('char', cc(0.14), cc(0.14, 0.8)); wall('char', cc(0.14, 0.8), cc(0.62, 0.8)); wall('char', cc(0.62, 0.8), cc(0.62))
+wall('slat', cc(0.16, 0.12), cc(0.60, 0.12), w=0.02, y1=Y1 + 0.035)
 wall('partition', rp(0.0, 0), rp(1.0, 0), gaps=[(0.25, 0.40)])                                                                     # hall side, open at the restroom corridor
 wall('partition', rp(0.22, 0), rp(0.22, 0.30), gaps=[(0.35, 0.65)]); wall('partition', rp(0.43, 0), rp(0.43, 0.30), gaps=[(0.35, 0.65)])   # all-gender and family rooms either side
 wall('partition', rp(-0.02, 0.30), rp(1.0, 0.30), gaps=[(0.20, 0.28), (0.38, 0.46)])                                               # doors to the women's and men's rooms
@@ -151,9 +155,11 @@ FD = (0.616, -0.788); FN = np.array([0.788, 0.616])
 for c0, hl in (((-25.93, -75.22), 0.22), ((-26.28, -74.72), 0.17)):
     for o in (-0.15, 0.0, 0.15): table(np.array(c0) + FN * o, FD, hl, stools=5, mat='table', seat='chair')
 # The fireplace at the far end of the lobby: a dark hearth wall with a long curved bench
-wall('char', lerp((-24.88, -75.28), (-24.12, -74.62), 0.72), (-24.12, -74.62), w=0.03)
-prism('char', LineString([(-24.50, -74.98), (-24.36, -74.84), (-24.20, -74.76), (-24.02, -74.74)]).buffer(0.03, cap_style=2, join_style=1), Y1, Y1 + 0.016)
-prism('fire', Point(-24.27, -74.77).buffer(0.018, 8), Y1, Y1 + 0.03)
+_fn = np.array([0.656, -0.755])                                                                                                     # the hearth is on the dark wall to the left of the coat check
+FP0 = np.array(RC); FP1 = FP0 + _fn * 0.34
+wall('char', tuple(FP0), tuple(FP1), w=0.03)
+prism('fire', Point(*(FP0 + _fn * 0.17 + np.array([-0.755, -0.656]) * 0.03)).buffer(0.03, 8), Y1 + 0.01, Y1 + 0.05)
+prism('char', LineString([tuple(FP0 + _fn * 0.05 + np.array([-0.755, -0.656]) * 0.16), tuple(FP0 + _fn * 0.29 + np.array([-0.755, -0.656]) * 0.16)]).buffer(0.03, cap_style=2), Y1, Y1 + 0.016)
 # Cut the older mesh a little past the Breezeway face (it has stray blocks there) but only just past the other sides.
 PUSH = Polygon([FACE0, FACE1, (FACE1[0] - 0.158, FACE1[1] - 0.123), (FACE0[0] - 0.158, FACE0[1] - 0.123)])
 # The north corner beside the Auditorium is glass with a door (the model draws it as a solid wall).
@@ -180,11 +186,15 @@ wall('wood', (-25.74, -79.64), (-25.30, -79.76), w=0.03, y1=Y1 + 0.09)          
 wall('gallery', (-25.50, -79.92), (-24.60, -80.83), w=0.02)                                                          # the wall between the store and the galleries
 wall('gallery', (-25.97, -80.03), (-25.76, -80.19), w=0.02)
 # Store fixtures, from the store photograph: tall shelving on the back walls, low display tables on the floor, the till near the lobby
-wall('table', (-25.11, -79.79), (-24.67, -79.91), w=0.02, y1=Y1 + 0.2); wall('table', (-25.46, -79.88), (-25.28, -80.07), w=0.02, y1=Y1 + 0.2)
+wall('table', (-25.11, -79.79), (-24.67, -79.91), gaps=[(0.42, 0.60)], w=0.02, y1=Y1 + 0.2); wall('table', (-25.46, -79.88), (-25.28, -80.07), w=0.02, y1=Y1 + 0.2)
 wall('table', (-24.63, -79.99), (-24.80, -80.56), w=0.02, y1=Y1 + 0.2)
-for c in ((-25.05, -79.50), (-24.85, -79.33), (-24.68, -79.62), (-25.25, -79.30), (-24.98, -79.12), (-24.50, -79.85), (-25.30, -79.55)):
-    box('table', c, (0.62, -0.78), 0.06, 0.036, Y1, Y1 + 0.03)
-box('wood', (-25.38, -79.02), (0.62, -0.78), 0.07, 0.035, Y1, Y1 + 0.032)
+_sd = np.array([0.611, -0.791]); _sp = np.array([0.791, 0.611])                                                       # display tables: two rows of timber cubes with dark tops
+for r in range(2):
+    for k in range(4):
+        c = np.array([-25.22, -79.32]) + _sd * 0.14 * k + _sp * 0.15 * r
+        box('table', c, _sd, 0.04, 0.036, Y1, Y1 + 0.03); box('stool', c, _sd, 0.042, 0.038, Y1 + 0.03, Y1 + 0.034)
+for c in ((-25.40, -79.00), (-25.33, -79.10)): box('table', c, _sd, 0.04, 0.035, Y1, Y1 + 0.034)                      # the till
+box('table', (-24.44, -80.42), (-0.45, -0.85), 0.13, 0.02, Y1, Y1 + 0.016)                                           # bench in the window bay
 region(R.buffer(0.02, join_style=2))
 
 # ================= Main Lobby =================
@@ -207,8 +217,12 @@ for ang in (128, 308):
     prism('table', ring.intersection(wedge), Y1, Y1 + 0.013)
 region(LOB.buffer(0.02, join_style=2))
 
-# ================= Lockers: the curved rammed-earth wall that wraps them =================
-earth_wall([(-28.68, -76.08), (-28.30, -76.33), (-28.08, -76.52), (-27.98, -76.75), (-28.05, -76.98), (-28.25, -77.15), (-28.50, -77.22)])
+# ================= Lockers: a curved timber wall of lockers with a bench along its foot, ending in a rammed-earth pier =================
+LK = LineString([(-28.68, -76.08), (-28.30, -76.33), (-28.08, -76.52), (-27.98, -76.75), (-28.05, -76.98), (-28.25, -77.15), (-28.50, -77.22)])
+prism('table', LK.buffer(0.03, cap_style=2, join_style=1), Y1, Y1 + H)
+_in = max((LK.offset_curve(0.055), LK.offset_curve(-0.055)), key=lambda g: -g.distance(Point(-28.6, -76.65)))
+prism('table', _in.buffer(0.025, cap_style=2, join_style=1), Y1, Y1 + 0.016)
+earth_wall([(-28.50, -77.22), (-28.64, -77.22)])
 region()
 
 # ================= Salt+Scoria =================
@@ -253,7 +267,7 @@ region(level=2)
 # ================= West side: Loss gallery, its patio alcove, and the stair down from the roof =================
 # Loss is a round room. A vestibule on its far side opens onto a small walled patio; beside the patio a long outdoor stair comes
 # down from the roof walk to the ground. Read off sheet A201 at small scale, so positions are approximate.
-WH = Polygon([(-33.55, -80.40), (-33.90, -81.25), (-33.25, -82.03), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
+WH = Polygon([(-33.55, -80.40), (-33.66, -81.15), (-32.86, -81.81), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
 prism('concrete', WH.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
 LC = (-32.15, -81.00)
 ring = Point(LC).buffer(0.42, 48).difference(Point(LC).buffer(0.39, 48))
@@ -265,8 +279,15 @@ prism('mass', Polygon([(-32.45, -81.60), (-32.40, -81.95), (-31.72, -81.10)]).in
 prism('mass', Polygon([(-33.55, -80.40), (-33.52, -80.47), (-32.47, -80.47), (-32.45, -80.30)]), Y1, Y1 + H)
 steps('step', (-33.50, -80.62), (-32.55, -80.62), 0.12, 0.36, n=16)                                                 # the roof stair, climbing east
 for dz in (-0.135, 0.135): wall('slat', (-33.52, -80.62 + dz), (-32.50, -80.62 + dz), w=0.014, y1=Y1 + 0.36)
-GLASS.append([(-33.42, -80.86), (-32.62, -81.52)])                                                                  # glass between the vestibule and the patio
-wall('slat', (-33.50, -80.80), (-33.92, -81.25), w=0.014, y1=Y1 + 0.12); wall('slat', (-33.92, -81.25), (-33.27, -82.03), w=0.014, y1=Y1 + 0.12)   # patio wall
+# The patio (from the renderings): a long covered deck. A weathered timber wall with a bench runs along the back, a rail lines the
+# open edge facing the Badlands, a glass vestibule stands at the gallery end and a timber wall closes the stair end.
+PA, PB = np.array([-33.42, -80.86]), np.array([-32.62, -81.52]); _pd = (PB - PA) / np.hypot(*(PB - PA)); _pn = np.array([-0.636, -0.771])
+prism('deck', Polygon([tuple(PA), tuple(PB), tuple(PB + _pn * 0.34), tuple(PA + _pn * 0.34)]), Y1, Y1 + 0.006)
+wall('deck', tuple(PA), tuple(PB - _pd * 0.16), w=0.016)
+wall('deck', tuple(PA + _pd * 0.06 + _pn * 0.04), tuple(PB - _pd * 0.22 + _pn * 0.04), w=0.022, y1=Y1 + 0.02)
+wall('deck', tuple(PA), tuple(PA + _pn * 0.34), w=0.016)
+wall('char', tuple(PA + _pn * 0.34), tuple(PB + _pn * 0.34), w=0.005, y1=Y1 + 0.04)
+GLASS.append([tuple(PB - _pd * 0.16), tuple(PB - _pd * 0.16 + _pn * 0.13), tuple(PB + _pn * 0.13)])
 region(WH.buffer(0.02, join_style=2))
 
 # ================= Final Years: the splayed window in the north wall =================
