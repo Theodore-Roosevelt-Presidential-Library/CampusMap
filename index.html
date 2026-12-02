@@ -1613,13 +1613,16 @@
   }
   function buildPlan(){
     if (planBuilt || !PLAN || !fixed) return; planBuilt = true;
+    const groups = new Map();                                                      // one mesh per floor and material, however many rooms use it: fewer draw calls
     (PLAN.regions || []).forEach(rg => { if (rg.replace) try { clipInterior(rg.replace, rg.level || 1); } catch (_) {}
-      (rg.solids || []).forEach(sd => { const m = dirSolid(sd.pos, sd.idx, PLAN_MAT[sd.mat] || EARTH, { glow: 0.1 }); if (!m) return;
-        m.name = 'PLAN_' + sd.mat; m.userData.level = rg.level || 1; planMeshes.push(m); }); });
+      (rg.solids || []).forEach(sd => { const k = (rg.level || 1) + '|' + sd.mat; let g = groups.get(k); if (!g) groups.set(k, g = { level: rg.level || 1, mat: sd.mat, pos: [], idx: [] });
+        const o = g.pos.length / 3; for (let q = 0; q < sd.pos.length; q++) g.pos.push(sd.pos[q]); for (let q = 0; q < sd.idx.length; q++) g.idx.push(sd.idx[q] + o); }); });
+    groups.forEach(g => { const m = dirSolid(g.pos, g.idx, PLAN_MAT[g.mat] || EARTH, { glow: 0.1 }); if (!m) return; m.name = 'PLAN_' + g.mat; m.userData.level = g.level; planMeshes.push(m); });
+    PLAN.regions = null;                                                           // the parsed solids are on the GPU now; let the arrays go
   }
   // The lettering on the arrival wall by the drop-off loop (sign.json, built by tools/sign): raised letters, shown in every view.
   let SIGN = null, signMesh = null;
-  function buildSign(){ if (signMesh || !SIGN) return; const parts = SIGN.parts || [SIGN]; signMesh = parts.map(p => dirSolid(p.pos, p.idx, p.color || 0xe6c18a, { glow: 0.25 })).filter(Boolean); if (!signMesh.length) { signMesh = null; return; } signMesh.forEach(m => { m.name = 'SIGN'; m.visible = true; }); }
+  function buildSign(){ if (signMesh || !SIGN) return; const parts = SIGN.parts || [SIGN]; signMesh = parts.map(p => dirSolid(p.pos, p.idx, p.color || 0xe6c18a, { glow: 0.25 })).filter(Boolean); if (!signMesh.length) { signMesh = null; return; } signMesh.forEach(m => { m.name = 'SIGN'; m.visible = true; }); SIGN = null; }
   fetch('sign.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { SIGN = d; applyVisibility(); }).catch(() => {});
   fetch('plan3d.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { PLAN = d; if (INSIDE) applyVisibility(); }).catch(() => {});
   // The recommended exhibit route, redrawn as even dashes with direction arrows from the smoothed line in directions.json.

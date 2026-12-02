@@ -16,7 +16,7 @@ Live site: **https://campus.labs.trlibrary.com**
 | `directions.json` | Directions — the walking routes from the parking lot and the drop-off loop to each interior stop, with the written steps |
 | `trails.json` | Trails view — each trail's use, difficulty, phase, length and path, plus the campus walks that can be previewed |
 | `heightfield.json` | Precomputed terrain/building height map used to hide markers blocked from view and to keep the trail-preview camera above ground |
-| `TRPL_campus_web.glb` | Web-optimized campus model — Draco-compressed, GPU-instanced (7.7 MB) |
+| `TRPL_campus_web.glb` | Web-optimized campus model — Draco-compressed, GPU-instanced, terrain thinned (5.6 MB) |
 | `img/` | Logo (`TRPL_Wordmark_Black_RGB.svg`), POI images (`img/poi/`) and gallery photos (`img/poi/inside/`, from trlibrary.com) |
 | `tools/interior/` | Scripts and data used to build the interior and exterior details (reference only) |
 | `tools/directions/` | Script that builds `directions.json` from typed waypoints |
@@ -139,6 +139,7 @@ These sit on the model's simplified facades, so they show where the features are
 - Arrival wall lettering uses the brand display face, fetched from brand.labs.trlibrary.com at build time; font files are not stored in this repo.
 - Restrooms (sheet A201): stalls, fixtures and sink counters in the East Wing and West Wing public restrooms, drawn by `restroom()` against each shared plumbing wall.
 - East Wing staff space behind the restrooms and the fireplace is one plain block (`BZ`), so only the public rooms read as walkable.
+- Performance. The two terrain meshes were most of the model's triangles; `tools/optimize/simplify_terrain.mjs` thins them (about 2.66 million triangles down to 1.34 million in total, with no visible change in test views). The viewer merges the redrawn-room solids into one mesh per floor and material and drops the parsed JSON once it is on the GPU.
 - Added glass. `plan3d.json` can also list `glass` lines where the model has a solid wall but the building has windows (the north corner beside the Auditorium). The viewer drops the wall there and draws panes and posts.
 - Glass over screens. The model draws the timber screens in front of the glass as solid walls. In the Inside view, a wall face that lies along a pane of glass is dropped so the glass shows.
 - Entrances. Each vestibule is listed in `directions.json` with the four corners read from sheet A201 (`outer` and `inner` faces). Each face has two pairs of doors; routes use the right-hand pair going in.
