@@ -107,6 +107,8 @@ for k in LOCKS:
     wall('wood', sd(k['end'], 0), sd(k['end'], LD), gaps=[(0.25, 0.75)], y0=TOP)                       # second pair of doors
 # The two open stairs in the lobby that climb to the back rows
 for k in LOCKS: steps('step', sd(k['door'], -0.30), sd(k['door'], 0), 0.07, TOP - Y1)
+for k in LOCKS:                                                                                                    # each stair runs between walls
+    for o in (-0.085, 0.085): wall('wood', sd(k['door'] + o, -0.31), sd(k['door'] + o, 0), y1=TOP + H)
 print('lock points', [[tuple(round(float(v), 3) for v in sd(*q)) for q in ((k['door'], -0.33), (k['door'], 0), (k['door'], 0.1), (k['end'], 0.1), (k['end'] + (0.09 if k['end'] == k['s1'] else -0.09), 0.11))] for k in LOCKS], round(TOP - Y1, 3))
 
 # Classrooms: partitions with door gaps (the outer glass comes from the model)

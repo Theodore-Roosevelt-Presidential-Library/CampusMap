@@ -221,8 +221,6 @@ DOORS = [
   dict(id='south-classroom', at=(-25.96, -74.433), dir=(-0.68, -0.73), ft=4, level=1),
   dict(id='exhibit-event-gallery', at=(-27.0, -78.6), dir=(-0.55, -0.83), ft=8, level=1),
   dict(id='east-stair', at=(-25.19, -75.21), dir=(-0.66, -0.75), ft=4, level=1),
-  dict(id='elevator', at=(-24.585, -76.108), dir=(0.83, -0.555), ft=4, level=1),
-  dict(id='elevator-2', at=(-24.585, -76.108), dir=(0.83, -0.555), ft=4, level=2),
   dict(id='auditorium-west', at=(-24.553, -76.478), dir=(0.781, -0.625), ft=6, level=1, y=AUD_TOP),
   dict(id='auditorium-west-2', at=(-24.377, -76.419), dir=(0.625, 0.781), ft=6, level=1, y=AUD_TOP),
   dict(id='auditorium-south', at=(-23.92, -75.687), dir=(0.781, -0.625), ft=6, level=1, y=AUD_TOP),
