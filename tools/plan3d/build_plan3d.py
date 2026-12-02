@@ -85,17 +85,29 @@ prism('mass', blocks.difference(AUD), Y1, Y1 + H)
 R_STAGE, R_FRONT, STEP = 0.68, 0.92, 0.145
 prism('carpet', AUD, Y1 - 0.004, Y1 + 0.004)
 prism('wood', sector(STAGE_C, 0, R_STAGE).intersection(AUD), Y1, Y1 + 0.03)
-seats_in = AUD.buffer(-0.10)
+# The two lobby entrances: all you see from the lobby is a stair at each end of the elevator block. Each climbs to a small sound lock
+# in a back corner of the room; you go through its first doors, turn, and go through a second pair into the top of the seating.
+U = np.array([AS[0] - AW[0], AS[1] - AW[1]]); LSW = float(np.hypot(*U)); U /= LSW; N = np.array([U[1], -U[0]])     # along the lobby wall; into the room
+sd = lambda s_, d_: tuple(np.array(AW) + U * s_ + N * d_)
+TOP = Y1 + 0.02 + 0.013 * 10                                                                                        # height of the back row
+LOCKS = [dict(s0=0.12, s1=0.44, door=0.284, end=0.44), dict(s0=1.14, s1=1.46, door=1.297, end=1.14)]; LD = 0.20
+locks = unary_union([Polygon([sd(k['s0'], 0), sd(k['s1'], 0), sd(k['s1'], LD), sd(k['s0'], LD)]) for k in LOCKS])
+seats_in = AUD.buffer(-0.10).difference(locks.buffer(0.06))
 for i in range(11):
     r0 = R_FRONT + STEP * i; top = Y1 + 0.02 + 0.013 * i
     prism('carpet', sector(STAGE_C, r0, r0 + STEP + 0.002).intersection(AUD), Y1, top)
     prism('seat', sector(STAGE_C, r0 + 0.045, r0 + 0.10).intersection(seats_in), top, top + 0.028)
 wall('wood', AW, AN, gaps=[(0.33, 0.41)])                 # north-west side, door from the Prefunction hall
-wall('wood', AW, AS, gaps=[(0.05, 0.15)])                 # lobby side, west door beside the stairs
-wall('wood', AS, AE, gaps=[(0.04, 0.12)])                 # south-east side, south door beside the stairs
+wall('wood', AW, AS, gaps=[((k['door'] - 0.05) / LSW, (k['door'] + 0.05) / LSW) for k in LOCKS])     # lobby side, a door at the top of each stair
+wall('wood', AS, AE)
+prism('carpet', locks, Y1, TOP)
+for k in LOCKS:
+    far = k['s0'] if k['end'] == k['s1'] else k['s1']
+    wall('wood', sd(far, 0), sd(far, LD), y0=TOP); wall('wood', sd(k['s0'], LD), sd(k['s1'], LD), y0=TOP)
+    wall('wood', sd(k['end'], 0), sd(k['end'], LD), gaps=[(0.25, 0.75)], y0=TOP)                       # second pair of doors
 # The two open stairs in the lobby that climb to the back rows
-steps('step', (-24.84, -76.27), (-24.60, -76.44), 0.07, 0.14)
-steps('step', (-24.20, -75.50), (-23.93, -75.68), 0.07, 0.14)
+for k in LOCKS: steps('step', sd(k['door'], -0.30), sd(k['door'], 0), 0.07, TOP - Y1)
+print('lock points', [[tuple(round(float(v), 3) for v in sd(*q)) for q in ((k['door'], -0.33), (k['door'], 0), (k['door'], 0.1), (k['end'], 0.1), (k['end'] + (0.09 if k['end'] == k['s1'] else -0.09), 0.11))] for k in LOCKS], round(TOP - Y1, 3))
 
 # Classrooms: partitions with door gaps (the outer glass comes from the model)
 wall('partition', (-26.31, -75.10), (-25.78, -74.60))                                              # between the two classrooms
