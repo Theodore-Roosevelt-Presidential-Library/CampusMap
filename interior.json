@@ -600,7 +600,7 @@
         "label": "Host an event",
         "url": "https://www.trlibrary.com/private-events"
       },
-      "position": "-26.582 1.659 -74.586"
+      "position": "-26.450 1.659 -74.520"
     },
     {
       "id": "upper-reception",
@@ -611,7 +611,7 @@
       "image": "",
       "description": "The arrival area at the top of the East Wing elevator and stairs, serving the Executive Board Room and upstairs meeting spaces.",
       "cta": null,
-      "position": "-25.226 1.659 -76.531"
+      "position": "-25.050 1.659 -75.950"
     }
   ],
   "markers": [
@@ -676,7 +676,7 @@
       "layer": "access",
       "level": 1,
       "label": "Elevator to upper floor",
-      "position": "-24.868 1.179 -76.469"
+      "position": "-24.600 1.179 -75.950"
     },
     {
       "kind": "stairs",

@@ -1590,10 +1590,10 @@
 
   // Rooms redrawn from the construction drawings (plan3d.json): the older interior mesh is cut away inside the "replace" outline and
   // the new floors, blocks, walls, stairs and seating are added as plain solids.
-  const PLAN_MAT = { concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x9a6f50, seat: 0x5e2b3c, step: 0xcfcbc2, gallery: EARTH, earthA: 0xc39a63, earthB: 0xb48a55, table: 0xd2a56a, stool: 0x2f2c2a, chair: 0x8a6a48, leather: 0xa5612f, char: 0x2e2a27, fire: 0xff7a1a, deck: 0x8b6f57, slat: 0x8a6a4a };
+  const PLAN_MAT = { pine: 0xdcc096, white: 0xf5f2ec, concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x9a6f50, seat: 0x5e2b3c, step: 0xcfcbc2, gallery: EARTH, earthA: 0xc39a63, earthB: 0xb48a55, table: 0xd2a56a, stool: 0x2f2c2a, chair: 0x8a6a48, leather: 0xa5612f, char: 0x2e2a27, fire: 0xff7a1a, deck: 0x8b6f57, slat: 0x8a6a4a };
 
-  function clipInterior(hull){
-    const sc = threeScene(), host = sc && (sc.target || sc.getObjectByName('Target')), L1 = sc && sc.getObjectByName('INT_L1'); if (!host || !L1) return;
+  function clipInterior(hull, level){
+    const sc = threeScene(), host = sc && (sc.target || sc.getObjectByName('Target')), L1 = sc && sc.getObjectByName(level === 2 ? 'INT_L2' : 'INT_L1'); if (!host || !L1) return;
     let ar = 0; for (let i = 0; i < hull.length; i++) { const a = hull[i], b = hull[(i + 1) % hull.length]; ar += a[0] * b[1] - b[0] * a[1]; }
     const H = ar > 0 ? hull : hull.slice().reverse(), hi = host.matrixWorld.clone().invert();
     const side = (p, a, b) => (b[0] - a[0]) * (p[2] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);                     // > 0: inside this edge
@@ -1613,13 +1613,13 @@
   }
   function buildPlan(){
     if (planBuilt || !PLAN || !fixed) return; planBuilt = true;
-    (PLAN.regions || []).forEach(rg => { if (rg.replace) try { clipInterior(rg.replace); } catch (_) {}
+    (PLAN.regions || []).forEach(rg => { if (rg.replace) try { clipInterior(rg.replace, rg.level || 1); } catch (_) {}
       (rg.solids || []).forEach(sd => { const m = dirSolid(sd.pos, sd.idx, PLAN_MAT[sd.mat] || EARTH, { glow: 0.1 }); if (!m) return;
         m.name = 'PLAN_' + sd.mat; m.userData.level = rg.level || 1; planMeshes.push(m); }); });
   }
   // The lettering on the arrival wall by the drop-off loop (sign.json, built by tools/sign): raised letters, shown in every view.
   let SIGN = null, signMesh = null;
-  function buildSign(){ if (signMesh || !SIGN) return; signMesh = dirSolid(SIGN.pos, SIGN.idx, SIGN.color || 0xe6c18a, { glow: 0.25 }); if (signMesh) { signMesh.name = 'SIGN'; signMesh.visible = true; } }
+  function buildSign(){ if (signMesh || !SIGN) return; const parts = SIGN.parts || [SIGN]; signMesh = parts.map(p => dirSolid(p.pos, p.idx, p.color || 0xe6c18a, { glow: 0.25 })).filter(Boolean); if (!signMesh.length) { signMesh = null; return; } signMesh.forEach(m => { m.name = 'SIGN'; m.visible = true; }); }
   fetch('sign.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { SIGN = d; applyVisibility(); }).catch(() => {});
   fetch('plan3d.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { PLAN = d; if (INSIDE) applyVisibility(); }).catch(() => {});
   // The recommended exhibit route, redrawn as even dashes with direction arrows from the smoothed line in directions.json.

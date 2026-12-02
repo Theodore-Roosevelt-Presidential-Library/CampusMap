@@ -86,6 +86,13 @@ BLOCKS = [
   [AS, AE, (-21.93, -76.19), (-23.38, -74.80), (-23.62, -75.00)],                                  # green rooms, storage
 ]
 blocks = unary_union([Polygon(b) for b in BLOCKS]).intersection(FOOT.union(VEST))
+# The elevator does not open onto the lobby face. Its door is on the car's south side, in a small vestibule it shares with the
+# platform lift up to the Auditorium's back rows (sheet A201). The opening from the lobby is beside the car.
+VEST_E = Polygon([(-24.64, -76.01), (-24.50, -76.03), (-24.36, -76.10), (-24.27, -76.00), (-24.37, -75.93), (-24.50, -75.87), (-24.58, -75.91)])
+LIFT = Polygon([(-24.50, -75.87), (-24.37, -75.93), (-24.30, -75.80), (-24.43, -75.74)])
+blocks = blocks.difference(VEST_E).difference(LIFT)
+prism('step', LIFT.buffer(-0.012), Y1, Y1 + 0.05)
+wall('char', (-24.50, -76.03), (-24.36, -76.10), gaps=[(0.2, 0.8)], w=0.01)
 
 prism('concrete', FOOT.union(VEST).difference(AUD), Y1 - 0.004, Y1 + 0.002)
 prism('mass', blocks.difference(AUD), Y1, Y1 + H)
@@ -257,12 +264,48 @@ for c, d, hl in (((-25.05, -80.95), (0.5, 0.86), 0.06), ((-25.22, -80.82), (0.9,
     box('char', c, d, hl, 0.04, Y1, Y1 + 0.014)
 region()
 
-# ================= Upper floor furniture =================
-Y2 = 1.659
-table((-26.58, -74.62), FD, 0.16, y=Y2, stools=6, mat='table', seat='leather')                                      # Executive Board Room: one long live-edge table
-box('table', (-24.95, -75.95), (0.74, 0.67), 0.06, 0.025, Y2, Y2 + 0.03)                                            # reception: the island
-for i in range(3): box('stool', np.array((-24.95, -75.95)) + np.array([0.74, 0.67]) * (i - 1) * 0.04 + np.array([-0.67, 0.74]) * 0.04, (1, 0), 0.008, 0.008, Y2, Y2 + 0.02)
-region(level=2)
+# ================= Upper floor (sheet A202) =================
+# Open to visitors: the stair and elevator arrival, Reception, the aisle past the open office and the Executive Board Room at the
+# curved end. Offices, meeting rooms and service rooms stay a plain block.
+Y2 = 1.659; H2 = 0.2
+d2 = np.array([0.617, -0.787]); n2 = np.array([0.787, 0.617]); W0 = np.array([-26.40, -75.22])
+WA, N1 = (-24.93, -77.07), (-24.72, -76.92); WS = tuple(W0 - d2 * 0.34)
+CURVE2 = [WS, (-26.76, -74.72), (-26.82, -74.48), (-26.74, -74.22), (-26.56, -74.02), (-26.38, -73.93)]
+FA, FB, B2, B3 = (-25.47, -75.64), (-26.27, -74.66), (-26.02, -74.45), (-26.22, -74.02)
+STA, STB = (-25.60, -75.80), (-25.22, -75.52)                                                                        # East Stair A arrives at its west end
+FL2 = Polygon([WA, N1, (-24.506, -76.42), (-24.68, -76.25), (-24.30, -75.68), (-24.78, -75.50), (-25.24, -75.46), FA, FB, B2, B3] + CURVE2[::-1]).buffer(0).union(VEST_E)
+PRIV = Polygon([FA, FB, B2, B3, CURVE2[-1], (-26.15, -73.62), (-25.75, -73.25), (-24.30, -74.70), (-24.78, -75.50), (-25.24, -75.46)])
+well = LineString([STA, STB]).buffer(0.065, cap_style=2)
+prism('concrete', FL2.buffer(0.02, join_style=2).difference(well), Y2 - 0.004, Y2 + 0.002)
+prism('mass', PRIV, Y2, Y2 + H2); prism('mass', Polygon(BLOCKS[0]).difference(VEST_E), Y2, Y2 + H2)
+_sd2 = (np.array(STB) - np.array(STA)); _sd2 /= np.hypot(*_sd2); _sn2 = np.array([-_sd2[1], _sd2[0]])
+for sg in (-1, 1): wall('slat', tuple(np.array(STA) + _sn2 * 0.072 * sg), tuple(np.array(STB) + _sn2 * 0.072 * sg), w=0.006, y1=Y2 + 0.04)   # slat guard round the stair opening
+wall('slat', tuple(np.array(STB) - _sn2 * 0.072), tuple(np.array(STB) + _sn2 * 0.072), w=0.006, y1=Y2 + 0.04)
+wall('table', tuple(np.array(FA) - n2 * 0.012), tuple(np.array(FB) - n2 * 0.012), gaps=[(0.12, 0.2), (0.42, 0.5), (0.72, 0.8)], w=0.008, y1=Y2 + H2)   # timber-framed office fronts
+wall('partition', WS, FB, gaps=[(0.45, 0.68)], y1=Y2 + H2)                                                           # Board Room wall and door
+wall('partition', WA, N1, y1=Y2 + H2); wall('partition', N1, (-24.506, -76.42), y1=Y2 + H2)
+table((-26.38, -74.38), (0.45, 0.35), 0.16, y=Y2, stools=6, mat='table', seat='leather')                             # Executive Board Room: one long table
+for t in (-0.12, 0.12, 0.36, 0.60):                                                                                  # open office: desks at right angles to the windows
+    box('partition', W0 + n2 * 0.16 + d2 * t, n2, 0.10, 0.04, Y2, Y2 + 0.024)
+wall('slat', (-25.18, -75.57), (-24.80, -75.50), w=0.014, y1=Y2 + H2)                                                # Reception: slatted wall, desk in front of it
+box('table', (-25.02, -75.70), (0.98, 0.18), 0.13, 0.028, Y2, Y2 + 0.032)
+RT = np.array([-25.15, -76.38]); prism('table', Point(*RT).buffer(0.065, 24), Y2 + 0.022, Y2 + 0.027); prism('table', Point(*RT).buffer(0.012, 8), Y2, Y2 + 0.022)
+for k in range(6): a = k * np.pi / 3; box('chair', RT + np.array([np.cos(a), np.sin(a)]) * 0.095, (1, 0), 0.016, 0.016, Y2, Y2 + 0.016)
+TM = np.array([-25.45, -76.05])                                                                                      # the terrain model on its round base
+prism('table', Point(*TM).buffer(0.05, 20), Y2, Y2 + 0.024); prism('earthB', Point(*TM).buffer(0.078, 24), Y2 + 0.024, Y2 + 0.031); prism('earthA', Point(*(TM + [0.01, -0.012])).buffer(0.035, 12), Y2 + 0.031, Y2 + 0.038)
+box('leather', (-24.92, -76.62), d2, 0.06, 0.025, Y2, Y2 + 0.016)
+wall('table', (-24.90, -77.00), (-24.75, -76.89), w=0.02, y1=Y2 + 0.03)                                              # pantry counter
+region(FL2.union(PRIV).buffer(0.3), level=2)
+
+# ================= Temporary Exhibition gallery (W120): pine floor and white walls, an empty room between shows =================
+TG = [(-28.25, -77.52), (-25.78, -80.20), (-26.62, -81.00), (-29.08, -78.23)]                                        # SE, NE, NW, SW corners, from sheet A201
+tg = Polygon(TG).buffer(-0.035, join_style=2); tc = list(tg.exterior.coords)[:-1]
+prism('pine', tg, Y1, Y1 + 0.005)
+ti = sorted(range(4), key=lambda k: (tc[k][0] - TG[0][0]) ** 2 + (tc[k][1] - TG[0][1]) ** 2)[0]; tc = tc[ti:] + tc[:ti]
+if (tc[1][0] - TG[1][0]) ** 2 + (tc[1][1] - TG[1][1]) ** 2 > 0.05: tc = [tc[0]] + tc[1:][::-1]
+wall('white', tc[0], tc[1], gaps=[(0.385, 0.49), (0.95, 0.99)], w=0.012)                                             # lobby doors; door by the Exhibit Exit
+wall('white', tc[1], tc[2], w=0.012); wall('white', tc[2], tc[3], w=0.012); wall('white', tc[3], tc[0], gaps=[(0.0, 0.28)], w=0.012)   # gallery entry doors at the south-west corner
+region()
 
 # ================= West side: Loss gallery, its patio alcove, and the stair down from the roof =================
 # Loss is a round room. A vestibule on its far side opens onto a small walled patio; beside the patio a long outdoor stair comes

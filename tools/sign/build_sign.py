@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build sign.json: the raised lettering on the curved arrival wall beside the drop-off loop.
 
-Run from this folder:  python3 build_sign.py     (needs trimesh, DracoPy, shapely, mapbox-earcut, matplotlib)
+Run from this folder:  python3 build_sign.py     (needs trimesh, DracoPy, shapely, mapbox-earcut, matplotlib, fonttools, brotli)
 Writes ../../sign.json
 
 The wall's outer face is read from the model ('retaining wall'); the letters are laid along it, reading south to north the way
@@ -14,9 +14,11 @@ from shapely.geometry import Polygon, MultiPoint, LineString
 from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LINES = [('THEODORE ROOSEVELT PRESIDENTIAL LIBRARY', 0.10, 0.0)]      # text, cap height (model units), drop below the first line
-TRACK = 0.16                                                           # extra space between letters, as a share of cap height
-Y_MID = 1.74; PROUD = 0.035; COLOR = 0xe6c18a; CENTRE_Z = -67.3        # height of the first line; how far letters stand off; where the text is centred
+FONTS = 'https://brand.labs.trlibrary.com/assets/fonts/web/'           # the Library's brand display face, Dharma Gothic E; fetched at build time, never stored here
+LINES = [('THEODORE ROOSEVELT PRESIDENTIAL LIBRARY', 0.135, 0.0, 0xe6c18a, 'DharmaGothicE-ExBold', 0.22),      # text, cap height (model units), drop below the first line, colour, font, letter spacing
+         ('HAROLD HAMM FAMILY CAMPUS', 0.075, 0.17, 0x3b3029, 'DharmaGothicE-Bold', 0.26)]
+import tempfile, urllib.request
+Y_MID = 1.80; PROUD = 0.035; CENTRE_Z = -67.3        # height of the first line; how far letters stand off; where the text is centred
 
 s = trimesh.load(os.path.join(HERE, '..', '..', 'TRPL_campus_web.glb'))
 T, g = s.graph['retaining wall']; v = trimesh.transformations.transform_points(s.geometry[g].vertices, T)
@@ -36,9 +38,14 @@ def at(u):
     return p, n
 u_mid = A[np.argmin(abs(P[:, 1] - CENTRE_Z))]
 
-fp = FontProperties(family='DejaVu Serif', weight='bold')
-pos, idx = [], []
-def emit(poly, u0, y0, k):
+def font(name):
+    from fontTools.ttLib import TTFont
+    d = os.path.join(tempfile.gettempdir(), 'trpl_fonts'); os.makedirs(d, exist_ok=True); otf = os.path.join(d, name + '.otf')
+    if not os.path.exists(otf):
+        w = os.path.join(d, name + '.woff2'); urllib.request.urlretrieve(FONTS + name + '.woff2', w); t = TTFont(w); t.flavor = None; t.save(otf)
+    return FontProperties(fname=otf)
+parts = []
+def emit(poly, u0, y0, k, pos, idx):
     """One letter polygon (font units) -> front face and sides on the wall."""
     rings = [list(poly.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in poly.interiors]
     V = np.array([q for r in rings for q in r], float); ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
@@ -53,7 +60,8 @@ def emit(poly, u0, y0, k):
             o = len(pos) // 3
             for q, off in ((a, 0.0), (a, PROUD), (b, PROUD), (b, 0.0)): pos.extend(pt(q, off))
             idx.extend([o, o + 1, o + 2, o, o + 2, o + 3])
-for text, cap, drop in LINES:
+for text, cap, drop, COLOR, fname, TRACK in LINES:
+    fp = font(fname); pos, idx = [], []
     capf = TextPath((0, 0), 'H', size=100, prop=fp).get_extents().height; k = cap / capf
     glyphs, x = [], 0.0
     for ch in text:
@@ -69,7 +77,8 @@ for text, cap, drop in LINES:
         for poly in (shp.geoms if hasattr(shp, 'geoms') else [shp]):
             if poly.area < 1: continue
             from shapely.affinity import translate
-            emit(translate(poly.simplify(0.6), dx), u0, y0, k)
+            emit(translate(poly.simplify(0.6), dx), u0, y0, k, pos, idx)
+    parts.append({'color': COLOR, 'pos': pos, 'idx': idx})
     print(text, 'width', round(width, 2), 'of face', round(A[-1], 2))
-out = {'_comment': 'Lettering on the arrival wall. Built by tools/sign/build_sign.py.', 'color': COLOR, 'pos': pos, 'idx': idx}
-path = os.path.join(HERE, '..', '..', 'sign.json'); json.dump(out, open(path, 'w'), separators=(',', ':')); print(os.path.getsize(path), 'bytes', len(idx) // 3, 'triangles')
+out = {'_comment': 'Lettering on the arrival wall. Built by tools/sign/build_sign.py.', 'parts': parts}
+path = os.path.join(HERE, '..', '..', 'sign.json'); json.dump(out, open(path, 'w'), separators=(',', ':')); print(os.path.getsize(path), 'bytes', sum(len(p['idx']) for p in parts) // 3, 'triangles')
