@@ -226,7 +226,7 @@ DOORS = [
   dict(id='auditorium-south', at=(-23.92, -75.687), dir=(0.781, -0.625), ft=6, level=1, y=AUD_TOP),
   dict(id='auditorium-south-2', at=(-23.94, -75.872), dir=(0.625, 0.781), ft=6, level=1, y=AUD_TOP),
   dict(id='exhibit-exit', at=(-25.63, -80.06), dir=(-0.74, 0.67), ft=8, level=1),
-  dict(id='prefunction-door', at=(-24.13, -77.66), dir=(0.56, 0.83), ft=6, level=1),
+  dict(id='prefunction-door', at=(-24.364, -77.56), dir=(0.773, 0.634), ft=6, level=1),
   dict(id='auditorium-north', at=(-24.10, -77.107), dir=(0.543, 0.84), ft=6, level=1),
 ]
 r3 = lambda p: [round(p[0], 3), round(p[1], 3)]

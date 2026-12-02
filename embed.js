@@ -60,7 +60,7 @@
   iframe.title = 'Theodore Roosevelt Presidential Library — Campus 3D Map';
   iframe.loading = 'lazy';
   iframe.setAttribute('allowfullscreen', '');
-  iframe.setAttribute('allow', 'fullscreen');
+  iframe.setAttribute('allow', 'fullscreen; geolocation');
   iframe.style.cssText = 'display:block;border:0;width:' + width + ';';
   s.parentNode.insertBefore(iframe, s);
 

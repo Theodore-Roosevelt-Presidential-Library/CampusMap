@@ -34,7 +34,7 @@ def prism(mat, geom, y0, y1):
         for r in rings:
             for a, b in zip(r, r[1:] + r[:1]):
                 add(mat, [a[0], y0, a[1], a[0], y1, a[1], b[0], y1, b[1], b[0], y0, b[1]], [0, 1, 2, 0, 2, 3])
-REGIONS = []; GLASS = []
+REGIONS = []; GLASS = []; DROP = []
 def region(outline=None, level=1):
     """Close the solids drawn so far into one region; the viewer cuts the older mesh away inside its (convex) outline."""
     REGIONS.append({'level': level, 'replace': [[round(x, 3), round(z, 3)] for x, z in list(outline.convex_hull.exterior.coords)[:-1]] if outline is not None else None,
@@ -72,7 +72,8 @@ lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 # ================= East Wing, main floor =================
 # Outer edge, from the model's walls and glass: Breezeway face, the north corner, the stage wall, then a straight cut through back of house.
 FACE0, FACE1 = (-26.46, -74.90), (-24.61, -77.26)
-FOOT = Polygon([FACE0, FACE1, (-24.53, -77.39), (-23.73, -77.93), (-23.49, -78.02), (-23.36, -78.01), (-23.03, -77.80), (-21.84, -76.26),
+CURVE = [(-24.20, -77.76), (-23.95, -77.95), (-23.65, -78.08), (-23.35, -78.10), (-23.12, -78.00)]      # the hall's curved glass end, from the drawings
+FOOT = Polygon([FACE0, FACE1] + CURVE + [(-23.03, -77.80), (-21.84, -76.26),
                 (-21.93, -76.19), (-23.38, -74.80), (-24.45, -73.95), (-26.24, -73.51), (-26.40, -73.68), (-26.56, -73.86), (-26.66, -74.02),
                 (-26.72, -74.25), (-26.70, -74.50), (-26.61, -74.71)])
 VEST = Polygon([(-25.73, -76.23), (-25.48, -76.53), (-25.13, -76.22), (-25.39, -75.93)])          # Vestibule E199, half outside the glass line
@@ -81,15 +82,31 @@ AW, AN, AE, AS = (-24.73, -76.70), (-23.03, -77.80), (-21.88, -76.30), (-23.65, 
 AUD = Polygon([AW, AN, AE, AS]); STAGE_C = lerp(AN, AE, 0.5)
 # Back of house and service blocks (masked)
 BLOCKS = [
-  [(-25.90, -75.62), (-25.61, -75.99), (-24.98, -75.42), (-25.30, -75.12)],                        # storage and East Stair A
   [(-24.68, -76.25), (-24.506, -76.42), (-23.99, -75.78), (-24.30, -75.68)],                       # elevator, lift, AV control
-  [(-24.99, -75.11), (-24.88, -75.28), (-24.12, -74.62), (-24.45, -73.95), (-25.72, -74.28)],      # coat check, restrooms
   [AS, AE, (-21.93, -76.19), (-23.38, -74.80), (-23.62, -75.00)],                                  # green rooms, storage
 ]
 blocks = unary_union([Polygon(b) for b in BLOCKS]).intersection(FOOT.union(VEST))
 
 prism('concrete', FOOT.union(VEST).difference(AUD), Y1 - 0.004, Y1 + 0.002)
 prism('mass', blocks.difference(AUD), Y1, Y1 + H)
+# East Stair A, the stair to the upper floor: steps between walls, entered from the classroom hall. Storage stays a plain block.
+M1 = Polygon([(-25.90, -75.62), (-25.61, -75.99), (-24.98, -75.42), (-25.30, -75.12)])
+SA0, SA1 = (-25.21, -75.24), (-25.50, -75.68)
+strip = LineString([SA0, SA1]).buffer(0.085, cap_style=2).intersection(M1)
+prism('mass', M1.difference(strip.buffer(0.012)), Y1, Y1 + H)
+steps('step', SA0, SA1, 0.065, H, n=10)
+_sd = np.array([SA1[0] - SA0[0], SA1[1] - SA0[1]]); _sd /= np.hypot(*_sd); _sn = np.array([-_sd[1], _sd[0]]) * 0.08
+for sg in (-1, 1): wall('partition', np.array(SA0) + _sn * sg, np.array(SA1) + _sn * sg)
+# Public restrooms and the coat check, off the classroom hall: rooms with partitions and door gaps, no fixtures
+RA, RB, RC, RD, RE = (-24.99, -75.11), (-24.88, -75.28), (-24.12, -74.62), (-24.45, -73.95), (-25.72, -74.28)
+_hd = np.array([RE[0] - RA[0], RE[1] - RA[1]]); HL = float(np.hypot(*_hd)); _hd /= HL; _hp = np.array([0.75, 0.66])               # along the hall; into the block
+rp = lambda t, d: tuple(np.array(RA) + _hd * HL * t + _hp * d)
+_cn = np.array([-0.656, 0.755]) * 0.17
+prism('mass', Polygon([RB, RC, tuple(np.array(RC) + _cn), tuple(np.array(RB) + _cn)]), Y1, Y1 + H)                                 # coat check closet
+wall('partition', rp(0.0, 0), rp(1.0, 0), gaps=[(0.25, 0.40)])                                                                     # hall side, open at the restroom corridor
+wall('partition', rp(0.22, 0), rp(0.22, 0.30), gaps=[(0.35, 0.65)]); wall('partition', rp(0.43, 0), rp(0.43, 0.30), gaps=[(0.35, 0.65)])   # all-gender and family rooms either side
+wall('partition', rp(-0.02, 0.30), rp(1.0, 0.30), gaps=[(0.20, 0.28), (0.38, 0.46)])                                               # doors to the women's and men's rooms
+wall('partition', rp(0.32, 0.30), rp(0.32, 0.78)); wall('partition', RC, RD); wall('partition', RD, RE)
 
 # Auditorium: wood-block stage against the window wall, a flat front aisle, then curved tiers of seats rising to the back.
 R_STAGE, R_FRONT, STEP = 0.68, 0.92, 0.145
@@ -137,7 +154,12 @@ prism('fire', Point(-24.27, -74.77).buffer(0.018, 8), Y1, Y1 + 0.03)
 # Cut the older mesh a little past the Breezeway face (it has stray blocks there) but only just past the other sides.
 PUSH = Polygon([FACE0, FACE1, (FACE1[0] - 0.158, FACE1[1] - 0.123), (FACE0[0] - 0.158, FACE0[1] - 0.123)])
 # The north corner beside the Auditorium is glass with a door (the model draws it as a solid wall).
-GLASS.append([FACE1, (-24.53, -77.39), (-23.73, -77.93), (-23.49, -78.02), (-23.36, -78.01), (-23.03, -77.80)])
+GLASS.append([FACE1] + CURVE + [(-23.03, -77.80)])
+DROP.append([FACE1, (-24.53, -77.39), (-23.73, -77.93), (-23.49, -78.02), (-23.36, -78.01), (-23.03, -77.80)])   # the model's straight wall across the corner
+# The hall along the glass: a bench against the slatted wall of the Auditorium
+_o = np.array([-0.543, -0.84]) * 0.05
+box('wood', np.array(lerp(AW, AN, 0.62)) + _o, (AN[0] - AW[0], AN[1] - AW[1]), 0.12, 0.022, Y1, Y1 + 0.016)
+box('char', np.array(lerp(AW, AN, 0.62)) + _o, (AN[0] - AW[0], AN[1] - AW[1]), 0.12, 0.022, Y1 + 0.016, Y1 + 0.018)
 PUSH_N = Polygon([FACE1, (-23.03, -77.80), (-22.85, -78.10), (-23.50, -78.35), (-24.60, -77.70)])                     # and past the north corner
 region(FOOT.union(VEST).union(PUSH).union(PUSH_N).buffer(0.03, join_style=2))
 
@@ -154,6 +176,12 @@ earth_wall(W_EARTH, clip=R); earth_wall(E_EARTH, clip=R)
 wall('wood', (-25.74, -79.64), (-25.30, -79.76), w=0.03, y1=Y1 + 0.09)                                               # store display counter
 wall('gallery', (-25.50, -79.92), (-24.60, -80.83), w=0.02)                                                          # the wall between the store and the galleries
 wall('gallery', (-25.97, -80.03), (-25.76, -80.19), w=0.02)
+# Store fixtures, from the store photograph: tall shelving on the back walls, low display tables on the floor, the till near the lobby
+wall('table', (-25.11, -79.79), (-24.67, -79.91), w=0.02, y1=Y1 + 0.2); wall('table', (-25.46, -79.88), (-25.28, -80.07), w=0.02, y1=Y1 + 0.2)
+wall('table', (-24.63, -79.99), (-24.80, -80.56), w=0.02, y1=Y1 + 0.2)
+for c in ((-25.05, -79.50), (-24.85, -79.33), (-24.68, -79.62), (-25.25, -79.30), (-24.98, -79.12), (-24.50, -79.85), (-25.30, -79.55)):
+    box('table', c, (0.62, -0.78), 0.06, 0.036, Y1, Y1 + 0.03)
+box('wood', (-25.38, -79.02), (0.62, -0.78), 0.07, 0.035, Y1, Y1 + 0.032)
 region(R.buffer(0.02, join_style=2))
 
 # ================= Main Lobby =================
@@ -176,6 +204,10 @@ for ang in (128, 308):
     prism('table', ring.intersection(wedge), Y1, Y1 + 0.013)
 region(LOB.buffer(0.02, join_style=2))
 
+# ================= Lockers: the curved rammed-earth wall that wraps them =================
+earth_wall([(-28.68, -76.08), (-28.30, -76.33), (-28.08, -76.52), (-27.98, -76.75), (-28.05, -76.98), (-28.25, -77.15), (-28.50, -77.22)])
+region()
+
 # ================= Salt+Scoria =================
 # A curved glass room at the end of the West Wing: the servery with its dark tile wall and timber counter on the inside, long shared
 # tables with stools across the floor, and a few lounge chairs by the glass (from the cafe renderings).
@@ -192,7 +224,7 @@ region(CAFE.buffer(0.02, join_style=2))
 # ================= Breezeway deck =================
 # The Breezeway is a timber deck that runs out past the north end of the building, with rows of rocking chairs facing the Badlands.
 DECK = Polygon([(-28.00, -75.90), (-27.23, -76.38), (-26.86, -76.64), (-26.46, -76.89), (-25.15, -78.50), (-24.60, -79.25), (-23.60, -78.25),
-                (-23.73, -77.93), (-24.53, -77.39), (-24.61, -77.26), (-26.46, -74.90), (-26.61, -74.71), (-26.72, -74.50), (-27.90, -75.00)])
+                (-23.65, -78.08), (-23.95, -77.95), (-24.20, -77.76), (-24.61, -77.26), (-26.46, -74.90), (-26.61, -74.71), (-26.72, -74.50), (-27.90, -75.00)])
 prism('deck', DECK, Y1 - 0.008, Y1 - 0.002)
 def chairs(a, b, n, facing):
     f = np.array(facing, float); f /= np.hypot(*f)
@@ -200,7 +232,7 @@ def chairs(a, b, n, facing):
         c = np.array(lerp(a, b, (i + 0.5) / n))
         box('chair', c, f, 0.028, 0.026, Y1, Y1 + 0.013); box('chair', c - f * 0.028, (-f[1], f[0]), 0.026, 0.005, Y1, Y1 + 0.04)
 chairs((-24.72, -79.02), (-23.80, -78.30), 9, (0.72, -0.69) if False else (-0.69, -0.72))                           # along the north edge, looking out
-chairs((-24.55, -77.52), (-23.83, -78.00), 7, (-0.56, -0.83))                                                       # along the glass by the Auditorium
+chairs((-24.62, -77.50), (-24.12, -78.02), 6, (-0.77, -0.63))                                                       # along the glass by the Auditorium
 region()
 
 # ================= The People's Library: low dark seating blocks facing the windows to the national park =================
@@ -216,7 +248,7 @@ box('table', (-24.95, -75.95), (0.74, 0.67), 0.06, 0.025, Y2, Y2 + 0.03)        
 for i in range(3): box('stool', np.array((-24.95, -75.95)) + np.array([0.74, 0.67]) * (i - 1) * 0.04 + np.array([-0.67, 0.74]) * 0.04, (1, 0), 0.008, 0.008, Y2, Y2 + 0.02)
 region(level=2)
 
-out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'glass': [[[round(x, 3), round(z, 3)] for x, z in g] for g in GLASS], 'regions': REGIONS}
+out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.', 'glass': [[[round(x, 3), round(z, 3)] for x, z in g] for g in GLASS], 'drop': [[[round(x, 3), round(z, 3)] for x, z in g] for g in DROP], 'regions': REGIONS}
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'plan3d.json')
 json.dump(out, open(path, 'w'), separators=(',', ':'))
 print(os.path.getsize(path), 'bytes')
