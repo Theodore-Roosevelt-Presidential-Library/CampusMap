@@ -154,7 +154,17 @@ wall('char', cc(0.38), cc(1.0), w=0.012)
 # Auditorium: wood-block stage against the window wall, a flat front aisle, then curved tiers of seats rising to the back.
 R_STAGE, R_FRONT, STEP = 0.68, 0.92, 0.145
 prism('carpet', AUD, Y1 - 0.004, Y1 + 0.004)
-prism('wood', sector(STAGE_C, 0, R_STAGE).intersection(AUD), Y1, Y1 + 0.03)
+# The stage (sheet A201) is not a half-round: its front is a shallow arc that follows the seating rows, its back is the straight window wall.
+def arc3(p1, p2, p3, n=24):
+    (x1, y1), (x2, y2), (x3, y3) = p1, p2, p3; d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
+    cx = ((x1**2 + y1**2) * (y2 - y3) + (x2**2 + y2**2) * (y3 - y1) + (x3**2 + y3**2) * (y1 - y2)) / d
+    cy = ((x1**2 + y1**2) * (x3 - x2) + (x2**2 + y2**2) * (x1 - x3) + (x3**2 + y3**2) * (x2 - x1)) / d
+    r = np.hypot(x1 - cx, y1 - cy); a1, a2, a3 = (np.arctan2(q[1] - cy, q[0] - cx) for q in (p1, p2, p3))
+    a2 = a1 + ((a2 - a1 + np.pi) % (2 * np.pi) - np.pi); a3 = a2 + ((a3 - a2 + np.pi) % (2 * np.pi) - np.pi)
+    return [(cx + r * np.cos(t), cy + r * np.sin(t)) for t in np.linspace(a1, a3, n)]
+STAGE = Polygon(arc3((-23.14, -77.36), (-22.97, -76.78), (-22.45, -76.33)) + [(-22.10, -76.50), (-22.88, -77.64)]).intersection(AUD)
+prism('wood', STAGE, Y1, Y1 + 0.03)
+GLASS.append([(-22.17, -76.72), (-22.02, -76.46)]); DROP.append([(-22.17, -76.72), (-21.97, -76.42)])                 # the window wall runs the full width of the stage
 # The two lobby entrances: all you see from the lobby is a stair at each end of the elevator block. Each climbs to a small sound lock
 # in a back corner of the room; you go through its first doors, turn, and go through a second pair into the top of the seating.
 U = np.array([AS[0] - AW[0], AS[1] - AW[1]]); LSW = float(np.hypot(*U)); U /= LSW; N = np.array([U[1], -U[0]])     # along the lobby wall; into the room
@@ -343,9 +353,9 @@ region()
 # ================= West side: Loss gallery, its patio alcove, and the stair down from the roof =================
 # Loss is a round room. A vestibule on its far side opens onto a small walled patio; beside the patio a long outdoor stair comes
 # down from the roof walk to the ground. Read off sheet A201 at small scale, so positions are approximate.
-WH = Polygon([(-33.55, -80.40), (-33.66, -81.15), (-32.86, -81.81), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
+WH = Polygon([(-33.55, -80.40), (-33.55, -80.78), (-33.14, -80.94), (-32.72, -81.72), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
 prism('concrete', WH.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
-LC = (-32.15, -81.00)
+LC = (-32.28, -80.98)
 ring = Point(LC).buffer(0.42, 48).difference(Point(LC).buffer(0.39, 48))
 def gap(ang, half=18):
     a0, a1 = np.radians(ang - half), np.radians(ang + half)
@@ -357,13 +367,13 @@ steps('step', (-33.50, -80.62), (-32.55, -80.62), 0.12, 0.36, n=16)             
 for dz in (-0.135, 0.135): wall('slat', (-33.52, -80.62 + dz), (-32.50, -80.62 + dz), w=0.014, y1=Y1 + 0.36)
 # The patio (from the renderings): a long covered deck. A weathered timber wall with a bench runs along the back, a rail lines the
 # open edge facing the Badlands, a glass vestibule stands at the gallery end and a timber wall closes the stair end.
-PA, PB = np.array([-33.42, -80.86]), np.array([-32.62, -81.52]); _pd = (PB - PA) / np.hypot(*(PB - PA)); _pn = np.array([-0.636, -0.771])
-prism('deck', Polygon([tuple(PA), tuple(PB), tuple(PB + _pn * 0.34), tuple(PA + _pn * 0.34)]), Y1, Y1 + 0.006)
-wall('deck', tuple(PA), tuple(PB - _pd * 0.16), w=0.016)
-wall('deck', tuple(PA + _pd * 0.06 + _pn * 0.04), tuple(PB - _pd * 0.22 + _pn * 0.04), w=0.022, y1=Y1 + 0.02)
-wall('deck', tuple(PA), tuple(PA + _pn * 0.34), w=0.016)
-wall('char', tuple(PA + _pn * 0.34), tuple(PB + _pn * 0.34), w=0.005, y1=Y1 + 0.04)
-GLASS.append([tuple(PB - _pd * 0.16), tuple(PB - _pd * 0.16 + _pn * 0.13), tuple(PB + _pn * 0.13)])
+PA, PB = np.array([-32.97, -80.80]), np.array([-32.52, -81.45]); _pd = (PB - PA) / np.hypot(*(PB - PA)); _pn = np.array([-0.82, -0.57])    # the deck runs along the building's own west wall (sheet A201)
+prism('deck', Polygon([tuple(PA), tuple(PB), tuple(PB + _pn * 0.19), tuple(PA + _pn * 0.19)]), Y1, Y1 + 0.006)
+wall('deck', tuple(PA), tuple(PB), w=0.016)
+wall('deck', tuple(PA + _pd * 0.06 + _pn * 0.035), tuple(PB - _pd * 0.04 + _pn * 0.035), w=0.02, y1=Y1 + 0.02)
+wall('deck', tuple(PA), tuple(PA + _pn * 0.19), w=0.016)
+wall('char', tuple(PA + _pn * 0.19), tuple(PB + _pn * 0.19), w=0.005, y1=Y1 + 0.04)
+GLASS.append([tuple(PB + _pn * 0.17), tuple(PB + _pd * 0.17 + _pn * 0.17), tuple(PB + _pd * 0.17)])                # glass vestibule at the gallery end
 region(WH.buffer(0.02, join_style=2))
 
 # ================= Final Years: the splayed window in the north wall =================
