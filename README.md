@@ -45,8 +45,10 @@ Live site: **https://campus.labs.trlibrary.com**
 
 **Outside | Inside** (top center): *Inside* lifts the roof and shows the Library's public spaces. Private areas (offices, security, IT, mechanical, storage, back of house) are drawn as solid blocks, the same way the exhibit map on [trlibrary.com/visit/maps](https://www.trlibrary.com/visit/maps) treats them.
 
+- **Walls, windows and doors:** with the roof off, the outer walls and glazing stay in place, cut off a little above head height (copied at run time from the building's own meshes, upright faces only). The two entrances show their glass vestibules with both pairs of double doors, and classroom, gallery and elevator doorways get a frame. Door positions are in `directions.json` (`doors`), built from `DOORS` in `tools/directions/build_directions.py`.
 - **Floors:** *Main floor* (galleries 1–28, Narrative Galleries A–D, lobby, Exhibit & Event Gallery, store, Salt+Scoria, lockers, auditorium, East Wing lobby, classrooms) and *Upper floor* (East Wing: Executive Board Room and the upstairs reception).
 - **Stops:** numbered and lettered markers match the printed exhibit map. Each opens the side panel with a photo, a short description and a link to that gallery's section of the [exhibit guide](https://www.trlibrary.com/visit/exhibits/main). The content is in **`interior.json`**: edit text, images (`img/poi/inside/`) and links there.
+- **Recommended route:** drawn at run time as even dashes with arrows from the smoothed line in `directions.json` (`exhibitRoute`); the dotted line baked into the model is the fallback. It is hidden while directions are showing.
 - **Visitor information layers** (layers button, lower right): recommended route, restrooms and services, accessibility and elevators, and flashing-light alerts.
 - **Deep links:** `?stop=in-the-arena` opens inside, on that stop. `?inside=1` or `?inside=2` opens on a floor. The shareable `?v=` token now also records inside/outside, the floor and the open interior stop, and older tokens still work.
 - **Embeds:** `data-stop="museum-store"` or `data-inside="2"` on the `embed.js` script tag. Host pages can also `postMessage({type:'trpl:focus', id:'legacy'})` or `{type:'trpl:mode', inside:true, level:2}`.
@@ -124,6 +126,7 @@ These sit on the model's simplified facades, so they show where the features are
 - The route to the Auditorium ends in the East Wing Lobby; the exhibit map does not show which doors lead into the hall.
 - The upper-floor hall between the reception and the Executive Board Room is private space on the map, so that stretch of the line is drawn straight across it.
 - Distances use the building scale (1 unit = 33.3 ft); walking time assumes about 3 mph.
+- The exhibit map and the building shell disagree by roughly 15 to 20 ft around the Breezeway (the exhibit map draws the wings apart). The West Wing vestibule sits on the model's glass wall; the East Wing vestibule follows the exhibit map, and shell pieces that would cut through East Wing rooms are left out. Re-registering the East Wing rooms from sheet A201 would fix this at the source.
 - Routes have not been walked on site. Confirm doors and accessible paths with visitor services before promoting a route.
 
 ## Points of interest (POIs)

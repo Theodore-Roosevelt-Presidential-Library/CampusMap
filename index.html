@@ -310,6 +310,7 @@
   .embedded .dcard { top:12px; left:12px; max-height:calc(100% - 12px - 84px); }
   .stage.dirs .dcard { display:flex; }
   .stage.dirs .tcard { display:none !important; }
+  .stage.dirs .imk[data-layer="route"] { display:none !important; }
   .dcard-h { display:flex; align-items:flex-start; gap:8px; padding:11px 10px 9px 14px; }
   .dcard-h .dt { flex:1; min-width:0; }
   .dcard-h .dk { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b7075; }
@@ -930,12 +931,50 @@
     return { shell, L1: by('INT_L1'), L2: by('INT_L2'), route: by('INT_ROUTE'), all: by('INTERIOR') };
   }
   const show = (obj, on) => { if (obj) obj.traverse(o => o.layers.set(on ? 0 : 1)); };
+  // Inside view: the roof comes off but the outer walls, windows and glazed entrances stay, cut off a little above head height.
+  // The copies are made once from the building's own meshes: upright faces only (no roof decks or ceilings), flattened at the cut line.
+  const CUT_Y = 1.179 + 0.36;
+  let cutaway = null, routeLine = null, doorMeshes = null;
+  function buildCutaway(){
+    const sc = threeScene(), ref = sc && sc.getObjectByName('INT_ROUTE'), host = sc && (sc.target || sc.getObjectByName('Target'));
+    if (!ref || !ref.geometry || !host) return null;
+    const Geo = ref.geometry.constructor, Attr = ref.geometry.getAttribute('position').constructor, out = [];
+    const src = []; ['building', 'EXT_glazing', 'EXT_frames'].forEach(n => { const o = sc.getObjectByName(n); if (o) o.traverse(m => { if (m.isMesh && m.name !== 'building_1') src.push(m); }); });
+    host.updateWorldMatrix(true, false); const inv = host.matrixWorld.clone().invert();
+    src.forEach(m => {
+      const g = m.geometry, pa = g.getAttribute('position'); if (!pa) return;
+      m.updateWorldMatrix(true, false); const e = inv.clone().multiply(m.matrixWorld).elements, n = pa.count, P = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+        P[i*3] = e[0]*x + e[4]*y + e[8]*z + e[12]; P[i*3+1] = e[1]*x + e[5]*y + e[9]*z + e[13]; P[i*3+2] = e[2]*x + e[6]*y + e[10]*z + e[14]; }
+      const ix = g.index, tn = ix ? ix.count : n, keep = [], glass = /window|glaz/i.test(m.name), core = (DIRS && DIRS.floorCore) || [];
+      const inRoom = (x, z) => core.some(r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; });
+      for (let t = 0; t + 2 < tn; t += 3) {
+        const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t+1) : t+1, c = ix ? ix.getX(t+2) : t+2;
+        const ay = P[a*3+1], by = P[b*3+1], cy = P[c*3+1]; if (Math.min(ay, by, cy) >= CUT_Y) continue;          // wholly above the cut
+        const ux = P[b*3]-P[a*3], uy = by-ay, uz = P[b*3+2]-P[a*3+2], vx = P[c*3]-P[a*3], vy = cy-ay, vz = P[c*3+2]-P[a*3+2];
+        const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx, nl = Math.hypot(nx, ny, nz); if (nl < 1e-12) continue;
+        if (!glass && Math.abs(ny) / nl > 0.5) continue;                                                              // decks, soffits and caps
+        if (core.length && inRoom((P[a*3] + P[b*3] + P[c*3]) / 3, (P[a*3+2] + P[b*3+2] + P[c*3+2]) / 3)) continue;        // the model's simplified shell cuts through a room here
+        keep.push(a, b, c);
+      }
+      if (!keep.length) return;
+      for (let i = 0; i < n; i++) if (P[i*3+1] > CUT_Y) P[i*3+1] = CUT_Y;
+      const ng = new Geo(); ng.setAttribute('position', new Attr(P, 3)); ng.setIndex(new Attr(new Uint32Array(keep), 1)); ng.computeVertexNormals(); ng.computeBoundingSphere();
+      const nm = new m.constructor(ng, m.material); nm.name = 'CUTAWAY_' + m.name; nm.visible = false; host.add(nm); out.push(nm);
+    });
+    return out;
+  }
   function applyVisibility(){
     groups = groups || collectGroups(); if (!groups) return;
     groups.shell.forEach(o => show(o, !INSIDE));
+    if (INSIDE && cutaway && cutaway.noCore && DIRS) { cutaway.forEach(m => { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }); cutaway = null; }   // rebuild once the floor plan is in
+    if (INSIDE && !cutaway) { try { cutaway = buildCutaway() || []; } catch (_) { cutaway = []; } cutaway.noCore = !DIRS; }
+    if (cutaway) cutaway.forEach(m => { m.visible = INSIDE; });
     show(groups.L1, INSIDE);
     show(groups.L2, INSIDE && LEVEL === 2);
-    show(groups.route, INSIDE && LEVEL === 1 && stage.classList.contains('ly-route'));
+    const routeOn = INSIDE && LEVEL === 1 && stage.classList.contains('ly-route') && !DIR;                 // the recommended route steps aside while directions are up
+    show(groups.route, routeOn && !routeLine); if (routeLine) routeLine.visible = routeOn;
+    if (doorMeshes) doorMeshes.forEach(m => { m.visible = INSIDE && m.userData.level === LEVEL; });
     const sc = threeScene();
     if (sc) {   // trails: one node per trail (TRAIL_<id>), shown outside and in the Trails view, by phase
       const on = ph => !INSIDE && stage.classList.contains('ly-trails' + ph);
@@ -1410,6 +1449,57 @@
     g.setIndex(new Attr(n * 2 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1)); g.computeBoundingSphere();
     return g;
   }
+  // Small solid helpers for things drawn at run time: a box given its centre line, and a mesh in one flat colour.
+  function dirBoxes(list){                                         // list of [ax, az, bx, bz, halfWidth, y0, y1]
+    const pos = [], idx = [];
+    list.forEach(([ax, az, bx, bz, w, y0, y1]) => { let dx = bx - ax, dz = bz - az; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; const nx = -dz * w, nz = dx * w, o = pos.length / 3;
+      [[ax + nx, az + nz], [ax - nx, az - nz], [bx - nx, bz - nz], [bx + nx, bz + nz]].forEach(([x, z]) => { pos.push(x, y0, z, x, y1, z); });
+      for (let i = 0; i < 4; i++) { const a = o + i * 2, b = o + ((i + 1) % 4) * 2; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      idx.push(o + 1, o + 3, o + 5, o + 1, o + 5, o + 7); });
+    return { pos, idx };
+  }
+  function dirSolid(pos, idx, color, opts = {}){
+    const sc = threeScene(), ref = sc && sc.getObjectByName('INT_ROUTE'), host = sc && (sc.target || sc.getObjectByName('Target')); if (!ref || !host) return null;
+    const Geo = ref.geometry.constructor, Attr = ref.geometry.getAttribute('position').constructor, g = new Geo();
+    g.setAttribute('position', new Attr(new Float32Array(pos), 3)); g.setIndex(new Attr(new Uint32Array(idx), 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+    const m = ref.material.clone(); m.color.set(color); if (m.emissive) { m.emissive.set(color); m.emissiveIntensity = opts.glow == null ? 0.35 : opts.glow; } m.side = 2;
+    if (opts.flat) { m.polygonOffset = true; m.polygonOffsetFactor = -3; }
+    const mesh = new ref.constructor(g, m); mesh.visible = false; host.add(mesh); return mesh;
+  }
+  // Doorways: a threshold, two posts and a header at each entrance and door listed in directions.json. Entrances get both pairs of
+  // doors (leaves standing open) and the glass vestibule between them.
+  function buildDoors(){
+    if (doorMeshes || !DIRS || !DIRS.doors) return;
+    doorMeshes = [];
+    [1, 2].forEach(lv => { const frames = [], sills = [], glass = [], H = 0.27, t = 0.02;
+      const frame = (A, B, y, dbl, ox, oz) => { const [ax, az] = A, [bx, bz] = B; let dx = bx - ax, dz = bz - az; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+        frames.push([ax - dx * t, az - dz * t, ax + dx * t, az + dz * t, t, y, y + H], [bx - dx * t, bz - dz * t, bx + dx * t, bz + dz * t, t, y, y + H], [ax - dx * t, az - dz * t, bx + dx * t, bz + dz * t, t, y + H - 0.03, y + H]);
+        sills.push([ax, az, bx, bz, 0.045, y + 0.012, y + 0.028]);
+        if (dbl) { const w = L / 2 * 0.96, c = Math.cos(1.25), sn = Math.sin(1.25);                                    // two leaves, each swung open about 70 degrees to the side given by (ox, oz)
+          const sgn = (ox * -dz + oz * dx) >= 0 ? 1 : -1, px = -dz * sgn, pz = dx * sgn;
+          glass.push([ax, az, ax + (dx * c + px * sn) * w, az + (dz * c + pz * sn) * w, 0.008, y + 0.02, y + H - 0.04], [bx, bz, bx + (-dx * c + px * sn) * w, bz + (-dz * c + pz * sn) * w, 0.008, y + 0.02, y + H - 0.04]); } };
+      DIRS.doors.filter(d => (d.level || 1) === lv).forEach(d => { const o = d.outer, mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2;
+        if (o) { const ox = (o.a[0] + o.b[0]) / 2 - mx, oz = (o.a[1] + o.b[1]) / 2 - mz;                                // (ox, oz) points from the inner doors out to the Breezeway
+          frame(d.a, d.b, d.y, true, -ox, -oz); frame(o.a, o.b, d.y, true, ox, oz);
+          (d.glass || []).forEach(([p, q]) => { glass.push([p[0], p[1], q[0], q[1], 0.008, d.y, d.y + H]); frames.push([p[0], p[1], q[0], q[1], t * 0.6, d.y + H - 0.02, d.y + H]); }); }
+        else frame(d.a, d.b, d.y, false, 0, 0); });
+      if (!frames.length) return;
+      const f = dirBoxes(frames), s = dirBoxes(sills), g = dirBoxes(glass), a = dirSolid(f.pos, f.idx, 0x1f3552), b = dirSolid(s.pos, s.idx, 0xe7805d, { flat: true, glow: 0.5 });
+      const c = glass.length ? dirSolid(g.pos, g.idx, 0x8fa6cf, { glow: 0.25 }) : null; if (c) { c.material.transparent = true; c.material.opacity = 0.62; c.material.depthWrite = false; c.renderOrder = 6; }
+      [a, b, c].forEach(m => { if (m) { m.name = 'DOORWAYS_L' + lv; m.userData.level = lv; doorMeshes.push(m); } }); });
+  }
+  // The recommended exhibit route, redrawn as even dashes with direction arrows from the smoothed line in directions.json.
+  function buildRouteLine(){
+    if (routeLine || !DIRS || !DIRS.exhibitRoute) return;
+    const P = DIRS.exhibitRoute, cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i-1] + Math.hypot(P[i][0] - P[i-1][0], P[i][2] - P[i-1][2]));
+    const g = { path: P, cum }, len = cum[cum.length - 1], w = 0.016, y0 = P[0][1] + 0.03, pos = [], idx = [];
+    const quad = (a, b) => { let dx = b[0] - a[0], dz = b[2] - a[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; const o = pos.length / 3;
+      pos.push(a[0] - dz * w, y0, a[2] + dx * w, a[0] + dz * w, y0, a[2] - dx * w, b[0] + dz * w, y0, b[2] - dx * w, b[0] - dz * w, y0, b[2] + dx * w); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+    for (let s = 0; s < len; s += 0.2) { const e = Math.min(len, s + 0.11); quad(pathAt(g, s), pathAt(g, (s + e) / 2)); quad(pathAt(g, (s + e) / 2), pathAt(g, e)); }
+    for (let s = 0.9; s < len; s += 1.8) { const a = pathAt(g, s - 0.07), b = pathAt(g, s + 0.07); let dx = b[0] - a[0], dz = b[2] - a[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; const o = pos.length / 3, k = 0.06, y = y0 + 0.004;
+      pos.push(b[0], y, b[2], a[0] - dz * k, y, a[2] + dx * k, a[0] + dz * k, y, a[2] - dx * k); idx.push(o, o + 1, o + 2); }
+    routeLine = dirSolid(pos, idx, 0x1f3552, { flat: true, glow: 0.2 }); if (routeLine) routeLine.name = 'ROUTE_LINE';
+  }
   function dirDraw(){
     dirErase(); const sc = threeScene(), ref = sc && sc.getObjectByName('INT_ROUTE'); if (!DIR || !ref || !ref.material) return;
     const host = sc.target || sc.getObjectByName('Target') || ref.parent;
@@ -1535,7 +1625,7 @@
     const inLen = route.zones.length ? route.len - (route.zones.find(z => z.zone > 0) || { s: route.len }).s : 0, outLen = route.len - inLen;
     route.vOut = Math.max(1.5, outLen / 14); route.vIn = Math.max(0.5, inLen / 34);
     DIR = { dest: stopById(id), start, level, hasLevel: route.hasLevel, route, step: -1, meshes: null };
-    stage.classList.add('dirs'); layersEl.classList.remove('open');
+    stage.classList.add('dirs'); layersEl.classList.remove('open'); applyVisibility();
     dirMarker('start', 'start', `<span class="pin">${start === 'lot' ? 'P' : 'Drop-off'}</span>`, dPos(route.path[0]));
     dirMarker('end', 'end', `<span class="pin">${esc(DIR.dest.label || DIR.dest.title)}</span>`, DIR.dest.position.split(/\s+/).map((v, i) => (+v + (i === 1 ? 0.06 : 0)).toFixed(3) + 'm').join(' '));
     dirMarker('you', 'you', '<span class="pin"></span>', dPos(route.path[0]));
@@ -1549,7 +1639,7 @@
     if (!DIR) return;
     if (PLAYER && PLAYER.t.dir) stopPreview(true);
     dirErase(); DIR = null; stage.classList.remove('dirs', 'dir-go', 'dir-end');
-    mv.querySelectorAll('[slot^="hotspot-dir-"]').forEach(n => n.remove());
+    mv.querySelectorAll('[slot^="hotspot-dir-"]').forEach(n => n.remove()); applyVisibility();
     mv.minCameraOrbit = INSIDE ? 'auto 6deg 3m' : `auto 6deg ${MIN_R}m`;
     updateURL();
     if (EMBEDDED) parent.postMessage({ type: 'trpl:directions', to: null }, '*');
@@ -1557,6 +1647,7 @@
   function dirsStart(){
     if (!modelReady || !interiorReady || !dirsReady || dirsStarted) return;
     dirsStarted = true; dirBtn.hidden = false;
+    try { buildDoors(); buildRouteLine(); } catch (_) {} applyVisibility();
     const sel = document.getElementById('dDest'); sel.innerHTML = '';
     [['Spaces', s => s.kind === 'space'], ['Galleries', s => s.kind !== 'space']].forEach(([lab, f]) => {
       const og = document.createElement('optgroup'); og.label = lab;

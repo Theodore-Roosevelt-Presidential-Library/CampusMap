@@ -4,7 +4,7 @@
 
 ```bash
 cd tools/directions
-python3 build_directions.py     # needs numpy
+python3 build_directions.py     # needs numpy and shapely
 ```
 
 It reads `interior.json`, `heightfield.json`, `tools/interior/web2ft.json` and `tools/interior/route_cm.json`, all in this repo.
@@ -13,3 +13,4 @@ It reads `interior.json`, `heightfield.json`, `tools/interior/web2ft.json` and `
 - `frm` names the segment walked before this one. A dict picks by option: `start` (`lot` or `drop`) or `level` (`stairs` or `elevator`).
 - `step` is the written instruction that starts at that segment. `DEST` gives each stop its last segment and its closing line.
 - Gallery routes are cut from the recommended exhibit route in `tools/interior/route_cm.json`.
+- `DOORS` lists the doorways drawn on the map. An entry with `vestibule` (depth in feet) gets a glass box and a second pair of doors on its outer face.

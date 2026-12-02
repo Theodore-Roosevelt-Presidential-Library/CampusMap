@@ -41,7 +41,7 @@ def h_at(x, z):
 # pts: ('m', x, z) model units, ('w', u, v) exhibit-map pixels; an optional 4th value overrides the height.
 J = ('m', -23.0, -68.1)                 # where the lot path and the drop-off loop meet the walk to the Library
 MOUTH = ('m', -27.75, -74.9, 1.2)              # south end of the Breezeway
-FORK = ('w', 1140, 790)                 # in the Breezeway, before the two entrances
+FORK = ('m', -27.15, -75.42, 1.2)       # in the Breezeway, before the two entrances
 W_IN, E_IN = ('w', 1012, 706), ('w', 1280, 580)
 SEGS = {
   'lot': dict(zone=0, icon='parking', step='Start in the main parking lot and take the path at the corner nearest the Library, by the bike rack.',
@@ -58,7 +58,7 @@ SEGS = {
       pts=[MOUTH, FORK]),
   # West Wing
   'w-door': dict(zone=1, frm='bz', icon='door', step='Go in at the West Wing entrance, on your left.',
-      pts=[FORK, ('w', 1105, 728), ('w', 1050, 712), W_IN]),
+      pts=[FORK, ('m', -27.02, -75.89, Y_L1), ('m', -27.10, -75.99, Y_L1), ('m', -27.36, -76.30, Y_L1), ('m', -27.55, -76.53, Y_L1), W_IN]),
   'lobby-a': dict(zone=1, frm='w-door', icon='right', step='Turn right into the Main Lobby.',
       pts=[W_IN, ('w', 1000, 680), ('w', 1000, 640), ('w', 1005, 575)]),
   'lobby-b': dict(zone=1, frm='lobby-a', pts=[('w', 1005, 575), ('w', 1010, 495)]),
@@ -128,6 +128,14 @@ def resample(P, step):
         d = math.dist(a, b); n = max(1, int(math.ceil(d / step)))
         for i in range(1, n + 1): out.append(tuple(a[k] + (b[k] - a[k]) * i / n for k in range(3)))
     return out
+def rdp(P, eps):
+    # Douglas-Peucker in plan: drops the stair-step jitter the traced route carries
+    if len(P) < 3: return P
+    a, b = np.array(P[0])[[0, 2]], np.array(P[-1])[[0, 2]]; ab = b - a; L = np.hypot(*ab) or 1e-9
+    d = [abs((p[0] - a[0]) * ab[1] - (p[2] - a[1]) * ab[0]) / L if L > 1e-8 else math.hypot(p[0] - a[0], p[2] - a[1]) for p in P[1:-1]]
+    i = int(np.argmax(d)) + 1
+    if d[i - 1] <= eps: return [P[0], P[-1]]
+    return rdp(P[:i + 1], eps)[:-1] + rdp(P[i:], eps)
 def length(P): return sum(math.dist(a, b) for a, b in zip(P[:-1], P[1:]))
 def xyz(p, zone):
     if p[0] == 'm':
@@ -152,7 +160,7 @@ for k, s in SEGS.items():
 
 # ---- galleries: follow the recommended route (tools/interior/route_cm.json) from Orientation, in order ----
 route = [tuple(p) for p in json.load(open(os.path.join(HERE, '..', 'interior', 'route_cm.json')))]
-route = resample(chaikin([(x, Y_L1, z) for x, z in route], 1), 0.08)
+route = resample(chaikin(rdp([(x, Y_L1, z) for x, z in route], 0.035), 2), 0.08)
 order = [s for s in interior['stops'] if s['kind'] in ('gallery', 'narrative')]
 SEQ = ['1', '2', '3', 'A', '4', '5', '6', '7', '8', 'B', '9', '10', '11', '12', '13', '14', '15', '16', 'C', '17', '18', '19', '20', '21',
        '22', '23', 'D', '24', '25', '26', '27', '28']        # walking order, from tools/interior/route.py
@@ -176,6 +184,39 @@ for k, v in segs.items():
     v['ft'] = round(length(v['path']) * FT_PER_UNIT)
     v['path'] = [[round(c, 3) for c in p] for p in v['path']]
 
+# ---- doorways drawn on the map: centre, the segment whose direction the opening faces, width in feet ----
+# The two entrances sit where the route crosses the glass wall of the campus model, which is a few feet off the exhibit map's vestibules.
+DOORS = [
+  # West: on the model's glass wall, square to it (the wall runs about 40 degrees off the axes). East: the vestibule as the exhibit map draws it.
+  dict(id='west-entrance', at=('m', -27.36, -76.30), dir=(-0.64, -0.77), ft=10, vestibule=13, level=1, label='West Wing entrance'),
+  dict(id='east-entrance', at=('w', 1269, 579), seg='e-door', ft=10, vestibule=15, level=1, label='East Wing entrance'),
+  dict(id='north-classroom', at=('w', 1343, 722), seg='nclass', ft=4, level=1),
+  dict(id='south-classroom', at=('w', 1343, 796), seg='sclass', ft=4, level=1),
+  dict(id='exhibit-event-gallery', at=('w', 905, 495), seg='eeg', ft=12, level=1),
+  dict(id='elevator', at=('w', 1325, 524), seg='elev', ft=4, level=1),
+]
+doors = []
+for d in DOORS:
+    x, y, z = xyz(d['at'] if len(d['at']) > 3 else d['at'] + (Y_L1,), 1)
+    if d.get('dir'): tx, tz = d['dir']
+    else:
+        P = segs[d['seg']]['path']; i = min(range(len(P)), key=lambda k: (P[k][0] - x) ** 2 + (P[k][2] - z) ** 2); a, b = P[max(0, i - 2)], P[min(len(P) - 1, i + 2)]
+        tx, tz = b[0] - a[0], b[2] - a[2]
+    L = math.hypot(tx, tz) or 1; tx /= L; tz /= L; h = d['ft'] / FT_PER_UNIT / 2
+    jamb = lambda cx, cz: dict(a=[round(cx - tz * h, 3), round(cz + tx * h, 3)], b=[round(cx + tz * h, 3), round(cz - tx * h, 3)])
+    e = dict(id=d['id'], level=d['level'], label=d.get('label'), y=Y_L1, double=d['ft'] >= 8, **jamb(x, z))
+    if d.get('vestibule'):                      # a glass box outside the inner doors, with a second pair of doors on its outer face
+        dep = d['vestibule'] / FT_PER_UNIT; o = jamb(x - tx * dep, z - tz * dep); e['outer'] = o
+        e['glass'] = [[e['a'], o['a']], [e['b'], o['b']]]
+    doors.append(e)
+
+# ---- public floor, shrunk a little: the viewer drops any piece of the building shell that lands inside a room ----
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+polys = json.load(open(os.path.join(HERE, '..', 'interior', 'interior_polys.json')))['L1']['floor']
+core = unary_union([Polygon(p[0]).buffer(0) for p in polys]).buffer(-0.14).simplify(0.03)
+core = [[[round(x, 3), round(z, 3)] for x, z in g.exterior.coords] for g in (core.geoms if hasattr(core, 'geoms') else [core]) if g.area > 0.05]
+
 missing = [s['id'] for s in interior['stops'] if s['id'] not in DEST]
 assert not missing, missing
 out = {
@@ -187,6 +228,9 @@ out = {
   'levels': {'stairs': {'title': 'Stairs'}, 'elevator': {'title': 'Elevator'}},
   'aliases': ALIASES,
   'destinations': DEST,
+  'doors': doors,
+  'floorCore': core,
+  'exhibitRoute': [[round(c, 3) for c in p] for p in route[::2]],
   'segments': segs,
 }
 json.dump(out, open(os.path.join(ROOT, 'directions.json'), 'w'), separators=(',', ':'))
