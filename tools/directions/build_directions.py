@@ -66,7 +66,7 @@ S1, S2, S3, S4 = ('i', -27.05, -77.22), ('i', -26.75, -77.6), ('i', -26.5, -77.9
 H1, H2 = ('i', -27.9, -77.08), ('i', -28.35, -77.42)                                                             # Exhibit Entry hall
 C1, C2 = ('i', -25.12, -75.22), ('i', -25.6, -74.66)                                                              # Corridor E193, past the classrooms
 ST0, ST1 = ('i', -25.24, -75.27), ('i', -25.56, -75.8)                                                           # East Stair A, bottom and top
-EL0, EL1 = ('i', -24.68, -76.07), ('i', -24.56, -76.14)                                                          # Elevator EL-1, door and car
+EL0, EL1 = ('i', -24.635, -76.075), ('i', -24.50, -76.16)                                                          # Elevator EL-1, door and car
 SEGS = {
   'lot': dict(zone=0, icon='parking', step='Start in the main parking lot and take the path at the corner nearest the Library, by the bike rack.',
       pts=[('m', -20.6, -53.6), ('m', -21.6, -55.2), ('m', -23.0, -56.2), ('m', -24.35, -56.9), ('m', -24.7, -58.0), ('m', -25.05, -59.0),
@@ -97,12 +97,12 @@ SEGS = {
   'e-door': dict(zone=1, frm='bz', icon='door', step='Continue through the Breezeway to the East Wing entrance, on your right, and go through both sets of doors.',
       pts=[FORK, ('m', -26.45, -76.12, 1.2), ('m', -26.05, -76.42, Y_L1)] + EV),
   'elobby': dict(zone=1, frm='e-door', pts=[E_IN, ('i', -24.98, -75.85)]),
-  'aud': dict(zone=1, frm='e-door', icon='left', step='Turn left in the lobby. The Auditorium doors are just ahead, beside the stairs.',
-      pts=[E_IN, ('i', -25.02, -76.1), ('i', -24.95, -76.33), ('i', -24.9, -76.5)]),
+  'aud': dict(zone=1, frm='e-door', icon='left', step='Turn left in the lobby. The Auditorium door is just ahead, past the foot of the stairs.',
+      pts=[E_IN, ('i', -25.02, -76.1), ('i', -24.92, -76.42), ('i', -24.74, -76.54), ('i', -24.622, -76.565), ('i', -24.53, -76.64)]),
   'chall': dict(zone=1, frm='elobby', icon='right', step='Cross the lobby and turn right down the hall.',
       pts=[('i', -24.98, -75.85), ('i', -24.97, -75.62), ('i', -24.98, -75.4), C1]),
   'chall-b': dict(zone=1, frm='chall', pts=[C1, ('i', -25.45, -74.87), C2]),
-  'nclass': dict(zone=1, frm='chall-b', pts=[C2, ('i', -25.7, -74.76), ('i', -25.82, -74.9)]),
+  'nclass': dict(zone=1, frm='chall-b', pts=[C2, ('i', -25.68, -74.71), ('i', -25.82, -74.86)]),
   'chall2': dict(zone=1, frm='chall-b', pts=[C2, ('i', -25.66, -74.5), ('i', -25.82, -74.38)]),
   'sclass': dict(zone=1, frm='chall2', pts=[('i', -25.82, -74.38), ('i', -25.97, -74.44), ('i', -26.15, -74.58)]),
   # Upper floor (sheet A202): East Stair A opens off the hall; Elevator EL-1 is across the lobby.
@@ -127,7 +127,7 @@ DEST = {
   'lockers': dict(seg='lockers', arrive='The lockers are here, with restrooms alongside.'),
   'salt-scoria': dict(seg='salt', arrive='Salt+Scoria is ahead, at the end of the wing.'),
   'east-wing-lobby': dict(seg='elobby', arrive='This is the East Wing Lobby.'),
-  'auditorium': dict(seg='aud', arrive='These are the Auditorium doors. Accessible seating is marked on the map.'),
+  'auditorium': dict(seg='aud', arrive='You are in the Auditorium, at the back of the seating. The stage and the window to the Badlands are ahead.'),
   'north-classroom': dict(seg='nclass', arrive='The North Classroom is on your right, past the stair door.'),
   'south-classroom': dict(seg='sclass', arrive='The South Classroom is at the end of the hall, on your right.'),
   'upper-reception': dict(seg={'stairs': 'recep-s', 'elevator': 'recep-e'}, arrive='This is the Upper Floor Reception.'),
@@ -211,12 +211,15 @@ for k, v in segs.items():
 # ---- doorways drawn on the map ----
 # Vestibules carry their four corners. Other doors: centre, the direction of travel through them (or a segment to take it from), width in feet.
 DOORS = [
-  dict(id='north-classroom', at=(-25.7, -74.76), dir=(-0.7, -0.7), ft=6, level=1),
+  dict(id='north-classroom', at=(-25.68, -74.71), dir=(-0.73, -0.68), ft=6, level=1),
   dict(id='south-classroom', at=(-25.97, -74.44), dir=(-0.9, -0.42), ft=4, level=1),
   dict(id='exhibit-event-gallery', at=(-27.0, -78.6), dir=(-0.55, -0.83), ft=8, level=1),
   dict(id='east-stair', at=(-25.19, -75.21), dir=(-0.66, -0.75), ft=4, level=1),
-  dict(id='elevator', at=(-24.66, -76.08), dir=(0.86, -0.5), ft=4, level=1),
-  dict(id='elevator-2', at=(-24.66, -76.08), dir=(0.86, -0.5), ft=4, level=2),
+  dict(id='elevator', at=(-24.585, -76.108), dir=(0.83, -0.555), ft=4, level=1),
+  dict(id='elevator-2', at=(-24.585, -76.108), dir=(0.83, -0.555), ft=4, level=2),
+  dict(id='auditorium-west', at=(-24.622, -76.565), dir=(0.78, -0.625), ft=6, level=1),
+  dict(id='auditorium-south', at=(-23.508, -75.426), dir=(-0.473, -0.881), ft=6, level=1),
+  dict(id='auditorium-north', at=(-24.10, -77.107), dir=(0.543, 0.84), ft=6, level=1),
 ]
 r3 = lambda p: [round(p[0], 3), round(p[1], 3)]
 doors = [dict(id=k, kind='vestibule', level=1, label=v['label'], y=Y_L1, outer=[r3(p) for p in v['outer']], inner=[r3(p) for p in v['inner']]) for k, v in VEST.items()]

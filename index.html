@@ -950,37 +950,41 @@
   // The copies are made once from the building's own meshes: upright faces only (no roof decks or ceilings), flattened at the cut line.
   const CUT_Y = 1.179 + 0.36;
   // Colours taken from photographs of the finished building: glass between dark timber posts, rammed-earth walls, polished concrete floors.
-  const GLASS = 0xa9c7d8, TIMBER = 0x4a3a2c, EARTH = 0xbcab90, CONCRETE = 0xe6e4de;
-  let cutaway = null, routeLine = null, doorMeshes = null;
+  const GLASS = 0xbcd9e8, TIMBER = 0x4a3a2c, EARTH = 0xbcab90, CONCRETE = 0xe6e4de;
+  let cutaway = null, routeLine = null, doorMeshes = null, PLAN = null, planBuilt = false, planMeshes = [];
   function buildCutaway(){
     const sc = threeScene(), ref = sc && sc.getObjectByName('INT_ROUTE'), host = sc && (sc.target || sc.getObjectByName('Target'));
     if (!ref || !ref.geometry || !host) return null;
     const Geo = ref.geometry.constructor, Attr = ref.geometry.getAttribute('position').constructor, out = [], sills = new Map();
     const src = []; ['building', 'EXT_glazing', 'EXT_frames'].forEach(n => { const o = sc.getObjectByName(n); if (o) o.traverse(m => { if (m.isMesh && m.name !== 'building_1') src.push(m); }); });
-    host.updateWorldMatrix(true, false); const inv = host.matrixWorld.clone().invert();
+    host.updateWorldMatrix(true, false); const inv = host.matrixWorld.clone().invert(), panes = [];
+    const isGlass = m => /window|glaz/i.test(m.name); src.sort((a, b) => isGlass(b) - isGlass(a));                      // glass first, so walls can be checked against it
+    // The model draws the timber screens in front of the glass as solid walls. Where a wall face lies along a pane of glass, the glass wins.
+    const onGlass = (x, z) => panes.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz, t = Math.max(0.02, Math.min(0.98, ((x - ax) * dx + (z - az) * dz) / L2)); return Math.hypot(x - ax - dx * t, z - az - dz * t) < 0.075; });
     src.forEach(m => {
       const g = m.geometry, pa = g.getAttribute('position'); if (!pa) return;
       m.updateWorldMatrix(true, false); const e = inv.clone().multiply(m.matrixWorld).elements, n = pa.count, P = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
         P[i*3] = e[0]*x + e[4]*y + e[8]*z + e[12]; P[i*3+1] = e[1]*x + e[5]*y + e[9]*z + e[13]; P[i*3+2] = e[2]*x + e[6]*y + e[10]*z + e[14]; }
-      const ix = g.index, tn = ix ? ix.count : n, keep = [], glass = /window|glaz/i.test(m.name);
+      const ix = g.index, tn = ix ? ix.count : n, keep = [], glass = isGlass(m);
       for (let t = 0; t + 2 < tn; t += 3) {
         const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t+1) : t+1, c = ix ? ix.getX(t+2) : t+2;
         const ay = P[a*3+1], by = P[b*3+1], cy = P[c*3+1]; if (Math.min(ay, by, cy) >= CUT_Y) continue;          // wholly above the cut
         const ux = P[b*3]-P[a*3], uy = by-ay, uz = P[b*3+2]-P[a*3+2], vx = P[c*3]-P[a*3], vy = cy-ay, vz = P[c*3+2]-P[a*3+2];
         const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx, nl = Math.hypot(nx, ny, nz); if (nl < 1e-12) continue;
         if (!glass && Math.abs(ny) / nl > 0.5) continue;                                                              // decks, soffits and caps
+        if (!glass && m.name !== 'EXT_frames' && onGlass((P[a*3] + P[b*3] + P[c*3]) / 3, (P[a*3+2] + P[b*3+2] + P[c*3+2]) / 3)) continue;
         keep.push(a, b, c);
         if (glass) [[a, b, c], [b, c, a], [c, a, b]].forEach(([p, q, r]) => {                                          // the foot of each pane, for the mullions
           const py = P[p*3+1], qy = P[q*3+1]; if (Math.abs(py - qy) > 0.01 || P[r*3+1] < Math.max(py, qy) + 0.05) return;
           const e = [P[p*3], P[p*3+2], P[q*3], P[q*3+2]], k = (e[0] + e[1] * 7 < e[2] + e[3] * 7 ? e : [e[2], e[3], e[0], e[1]]).map(v => v.toFixed(2)).join();
-          sills.set(k, [e[0], e[1], e[2], e[3], Math.min(py, qy)]); });
+          panes.push(e); if (m.name !== 'EXT_glazing') sills.set(k, [e[0], e[1], e[2], e[3], Math.min(py, qy)]); });
       }
       if (!keep.length) return;
       for (let i = 0; i < n; i++) if (P[i*3+1] > CUT_Y) P[i*3+1] = CUT_Y;
       const ng = new Geo(); ng.setAttribute('position', new Attr(P, 3)); ng.setIndex(new Attr(new Uint32Array(keep), 1)); ng.computeVertexNormals(); ng.computeBoundingSphere();
       let mat = m.material;
-      if (glass) { mat = m.material.clone(); mat.color.set(GLASS); mat.transparent = true; mat.opacity = 0.34; mat.depthWrite = false; mat.side = 2; if ('metalness' in mat) { mat.metalness = 0; mat.roughness = 0.25; } }
+      if (glass) { mat = m.material.clone(); mat.color.set(GLASS); mat.transparent = true; mat.opacity = 0.26; mat.depthWrite = false; mat.side = 2; if ('metalness' in mat) { mat.metalness = 0; mat.roughness = 0.25; } }
       const nm = new m.constructor(ng, mat); nm.name = 'CUTAWAY_' + m.name; nm.visible = false; if (glass) nm.renderOrder = 5; host.add(nm); out.push(nm);
     });
     // Timber mullions: the real walls are tall panes of glass, about five and a half feet wide, between dark timber posts.
@@ -995,7 +999,7 @@
   function applyVisibility(){
     groups = groups || collectGroups(); if (!groups) return;
     groups.shell.forEach(o => show(o, !INSIDE));
-    fixInterior();
+    fixInterior(); if (INSIDE) buildPlan();
     if (INSIDE && !cutaway) { try { cutaway = buildCutaway() || []; } catch (_) { cutaway = []; } }
     if (cutaway) cutaway.forEach(m => { m.visible = INSIDE; });
     show(groups.L1, INSIDE);
@@ -1003,6 +1007,7 @@
     const routeOn = INSIDE && LEVEL === 1 && stage.classList.contains('ly-route') && !DIR;                 // the recommended route steps aside while directions are up
     show(groups.route, routeOn && !routeLine); if (routeLine) routeLine.visible = routeOn;
     if (doorMeshes) doorMeshes.forEach(m => { m.visible = INSIDE && m.userData.level === LEVEL; });
+    planMeshes.forEach(m => { m.visible = INSIDE && m.userData.level === LEVEL; });
     const sc = threeScene();
     if (sc) {   // trails: one node per trail (TRAIL_<id>), shown outside and in the Trails view, by phase
       const on = ph => !INSIDE && stage.classList.contains('ly-trails' + ph);
@@ -1519,6 +1524,36 @@
       const c = glass.length ? dirSolid(g.pos, g.idx, GLASS, { glow: 0.2 }) : null; if (c) { c.material.transparent = true; c.material.opacity = 0.45; c.material.depthWrite = false; c.renderOrder = 6; }
       [a, b, c].forEach(m => { if (m) { m.name = 'DOORWAYS_L' + lv; m.userData.level = lv; doorMeshes.push(m); } }); });
   }
+  // Rooms redrawn from the construction drawings (plan3d.json): the older interior mesh is cut away inside the "replace" outline and
+  // the new floors, blocks, walls, stairs and seating are added as plain solids.
+  const PLAN_MAT = { concrete: CONCRETE, mass: EARTH, partition: 0xd9cfbd, wood: 0xb08a58, carpet: 0x8f6f55, seat: 0x7c2f2f, step: 0xcfcbc2 };
+
+  function clipInterior(hull){
+    const sc = threeScene(), host = sc && (sc.target || sc.getObjectByName('Target')), L1 = sc && sc.getObjectByName('INT_L1'); if (!host || !L1) return;
+    let ar = 0; for (let i = 0; i < hull.length; i++) { const a = hull[i], b = hull[(i + 1) % hull.length]; ar += a[0] * b[1] - b[0] * a[1]; }
+    const H = ar > 0 ? hull : hull.slice().reverse(), hi = host.matrixWorld.clone().invert();
+    const side = (p, a, b) => (b[0] - a[0]) * (p[2] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);                     // > 0: inside this edge
+    const cut = (P, a, b) => { const inn = [], out = [];                                                            // split a polygon by one edge of the outline
+      for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], sp = side(p, a, b), sq = side(q, a, b);
+        (sp >= 0 ? inn : out).push(p);
+        if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq), x = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; inn.push(x); out.push(x); } }
+      return [inn, out]; };
+    L1.traverse(m => { if (!m.isMesh || !m.geometry) return; const g = m.geometry, pa = g.getAttribute('position'), ix = g.index; if (!pa) return;
+      m.updateWorldMatrix(true, false); const M = hi.clone().multiply(m.matrixWorld), e = M.elements, v = M.clone().invert().elements;
+      const at = i => { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); return [e[0]*x + e[4]*y + e[8]*z + e[12], e[1]*x + e[5]*y + e[9]*z + e[13], e[2]*x + e[6]*y + e[10]*z + e[14]]; };
+      const out = [], n = ix ? ix.count : pa.count;
+      for (let t = 0; t + 2 < n; t += 3) { let P = [0, 1, 2].map(k => at(ix ? ix.getX(t + k) : t + k));
+        for (let i = 0; i < H.length && P.length > 2; i++) { const [inn, o] = cut(P, H[i], H[(i + 1) % H.length]); for (let k = 1; k + 1 < o.length; k++) out.push(o[0], o[k], o[k + 1]); P = inn; } }
+      const A = new Float32Array(out.length * 3); out.forEach((p, i) => { A[i*3] = v[0]*p[0] + v[4]*p[1] + v[8]*p[2] + v[12]; A[i*3+1] = v[1]*p[0] + v[5]*p[1] + v[9]*p[2] + v[13]; A[i*3+2] = v[2]*p[0] + v[6]*p[1] + v[10]*p[2] + v[14]; });
+      const ng = new g.constructor(); ng.setAttribute('position', new pa.constructor(A, 3)); ng.computeVertexNormals(); ng.computeBoundingSphere(); m.geometry = ng; });
+  }
+  function buildPlan(){
+    if (planBuilt || !PLAN || !fixed) return; planBuilt = true;
+    try { clipInterior(PLAN.replace); } catch (_) {}
+    (PLAN.solids || []).forEach(sd => { const m = dirSolid(sd.pos, sd.idx, PLAN_MAT[sd.mat] || EARTH, { glow: 0.1 }); if (!m) return;
+      m.name = 'PLAN_' + sd.mat; m.userData.level = PLAN.level || 1; planMeshes.push(m); });
+  }
+  fetch('plan3d.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { PLAN = d; if (INSIDE) applyVisibility(); }).catch(() => {});
   // The recommended exhibit route, redrawn as even dashes with direction arrows from the smoothed line in directions.json.
   function buildRouteLine(){
     if (routeLine || !DIRS || !DIRS.exhibitRoute) return;

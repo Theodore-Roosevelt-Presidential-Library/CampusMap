@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Build plan3d.json: rooms redrawn from the construction drawings, as simple solids the viewer adds to the Inside view.
+
+Run from this folder:  python3 build_plan3d.py     (needs shapely and mapbox-earcut)
+Writes ../../plan3d.json
+
+Everything is typed in model units (x east, z south), read off sheets A201/A202 of the conformed set after fitting them to the
+model's shell. The outer edge follows the model's own walls and glass, so floors never poke through them. Back-of-house rooms are
+drawn as plain blocks, the same way the published exhibit map masks them. The viewer cuts the older interior mesh away inside
+"replace" and draws these solids in its place.
+"""
+import json, math, os
+import numpy as np, mapbox_earcut as earcut
+from shapely.geometry import Polygon, Point, LineString, MultiPolygon
+from shapely.ops import unary_union
+
+Y1 = 1.179; H = 0.27                      # main-floor height, wall height shown in the cutaway
+OUT = {}                                  # material -> ([positions], [indices])
+
+def add(mat, pos, idx):
+    P, I = OUT.setdefault(mat, ([], [])); o = len(P) // 3
+    P.extend(round(float(v), 3) for v in pos); I.extend(int(i) + o for i in idx)
+def polys(g):
+    if g.is_empty: return []
+    if isinstance(g, Polygon): return [g]
+    return [p for p in getattr(g, 'geoms', []) if isinstance(p, Polygon) and p.area > 1e-5]
+def prism(mat, geom, y0, y1):
+    """Top face and sides of a flat-topped solid over a polygon (holes allowed)."""
+    for p in polys(geom):
+        p = p.simplify(0.002); rings = [list(p.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in p.interiors]
+        V = np.array([q for r in rings for q in r], float); ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
+        T = earcut.triangulate_float64(V, ends)
+        add(mat, [c for x, z in V for c in (x, y1, z)], T)
+        for r in rings:
+            for a, b in zip(r, r[1:] + r[:1]):
+                add(mat, [a[0], y0, a[1], a[0], y1, a[1], b[0], y1, b[1], b[0], y0, b[1]], [0, 1, 2, 0, 2, 3])
+def wall(mat, a, b, gaps=(), w=0.014, y0=Y1, y1=Y1 + H):
+    """A straight wall from a to b, with door gaps given as (t0, t1) fractions of its length."""
+    a, b = np.array(a, float), np.array(b, float); cuts = [0.0] + [t for g in gaps for t in g] + [1.0]
+    for t0, t1 in zip(cuts[::2], cuts[1::2]):
+        if t1 - t0 > 1e-3: prism(mat, LineString([a + (b - a) * t0, a + (b - a) * t1]).buffer(w, cap_style=2), y0, y1)
+def steps(mat, a, b, w, rise, n=7):
+    a, b = np.array(a, float), np.array(b, float)
+    for i in range(n):
+        prism(mat, LineString([a + (b - a) * i / n, a + (b - a) * (i + 1) / n]).buffer(w, cap_style=2), Y1, Y1 + rise * (i + 1) / n)
+def sector(c, r0, r1): return Point(c).buffer(r1, 48).difference(Point(c).buffer(r0, 48)) if r0 > 0 else Point(c).buffer(r1, 48)
+lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+# ================= East Wing, main floor =================
+# Outer edge, from the model's walls and glass: Breezeway face, the north corner, the stage wall, then a straight cut through back of house.
+FACE0, FACE1 = (-26.46, -74.90), (-24.61, -77.26)
+FOOT = Polygon([FACE0, FACE1, (-24.53, -77.39), (-23.73, -77.93), (-23.49, -78.02), (-23.36, -78.01), (-23.03, -77.80), (-21.84, -76.26),
+                (-21.93, -76.19), (-23.38, -74.80), (-24.45, -73.95), (-26.24, -73.51), (-26.40, -73.68), (-26.56, -73.86), (-26.66, -74.02),
+                (-26.72, -74.25), (-26.70, -74.50), (-26.61, -74.71)])
+VEST = Polygon([(-25.73, -76.23), (-25.48, -76.53), (-25.13, -76.22), (-25.39, -75.93)])          # Vestibule E199, half outside the glass line
+# Auditorium E110: west, north, east and south corners. The north-to-east side is the window wall behind the stage.
+AW, AN, AE, AS = (-24.73, -76.70), (-23.03, -77.80), (-21.88, -76.30), (-23.65, -75.35)
+AUD = Polygon([AW, AN, AE, AS]); STAGE_C = lerp(AN, AE, 0.5)
+# Back of house and service blocks (masked)
+BLOCKS = [
+  [(-25.90, -75.62), (-25.61, -75.99), (-24.98, -75.42), (-25.30, -75.12)],                        # storage and East Stair A
+  [(-24.68, -76.25), (-24.506, -76.42), (-23.99, -75.78), (-24.30, -75.68)],                       # elevator, lift, AV control
+  [(-24.99, -75.11), (-24.88, -75.28), (-24.12, -74.62), (-24.45, -73.95), (-25.72, -74.28)],      # coat check, restrooms
+  [AS, AE, (-21.93, -76.19), (-23.38, -74.80), (-23.62, -75.00)],                                  # green rooms, storage
+]
+blocks = unary_union([Polygon(b) for b in BLOCKS]).intersection(FOOT.union(VEST))
+
+prism('concrete', FOOT.union(VEST).difference(AUD), Y1 - 0.004, Y1 + 0.002)
+prism('mass', blocks.difference(AUD), Y1, Y1 + H)
+
+# Auditorium: wood-block stage against the window wall, a flat front aisle, then curved tiers of seats rising to the back.
+R_STAGE, R_FRONT, STEP = 0.68, 0.92, 0.145
+prism('carpet', AUD, Y1 - 0.004, Y1 + 0.004)
+prism('wood', sector(STAGE_C, 0, R_STAGE).intersection(AUD), Y1, Y1 + 0.03)
+seats_in = AUD.buffer(-0.10)
+for i in range(11):
+    r0 = R_FRONT + STEP * i; top = Y1 + 0.02 + 0.013 * i
+    prism('carpet', sector(STAGE_C, r0, r0 + STEP + 0.002).intersection(AUD), Y1, top)
+    prism('seat', sector(STAGE_C, r0 + 0.045, r0 + 0.10).intersection(seats_in), top, top + 0.028)
+wall('wood', AW, AN, gaps=[(0.33, 0.41)])                 # north-west side, door from the Prefunction hall
+wall('wood', AW, AS, gaps=[(0.05, 0.15)])                 # lobby side, west door beside the stairs
+wall('wood', AS, AE, gaps=[(0.04, 0.12)])                 # south-east side, south door beside the stairs
+# The two open stairs in the lobby that climb to the back rows
+steps('step', (-24.84, -76.27), (-24.60, -76.44), 0.07, 0.14)
+steps('step', (-24.20, -75.50), (-23.93, -75.68), 0.07, 0.14)
+
+# Classrooms: partitions with door gaps (the outer glass comes from the model)
+wall('partition', (-26.31, -75.10), (-25.78, -74.60))                                              # between the two classrooms
+wall('partition', (-25.30, -75.12), (-25.78, -74.60), gaps=[(0.70, 0.90)])                         # Classroom 1, hall side
+wall('partition', (-25.78, -74.60), (-26.50, -73.93), gaps=[(0.16, 0.34)])                         # Classroom 2, hall side
+
+hull = FOOT.union(VEST).convex_hull.buffer(0.2, join_style=2)
+out = {'_comment': 'Rooms redrawn from the construction drawings. Built by tools/plan3d/build_plan3d.py; edit there and re-run.',
+       'level': 1, 'replace': [[round(x, 3), round(z, 3)] for x, z in list(hull.exterior.coords)[:-1]],
+       'solids': [{'mat': m, 'pos': P, 'idx': I} for m, (P, I) in OUT.items()]}
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'plan3d.json')
+json.dump(out, open(path, 'w'), separators=(',', ':'))
+print({m: len(I) // 3 for m, (P, I) in OUT.items()}, os.path.getsize(path), 'bytes')
