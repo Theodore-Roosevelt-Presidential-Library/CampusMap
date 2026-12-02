@@ -13,11 +13,13 @@ Live site: **https://campus.labs.trlibrary.com**
 | `embed.js` | Embed loader — inserts the map into any page and passes the view/POIs through |
 | `pois.json` | Points of interest — pin coordinates + panel content (title, image, description, CTA) |
 | `interior.json` | Inside the Library — interior stops (galleries, narrative galleries, public spaces) and visitor-information markers |
+| `directions.json` | Directions — the walking routes from the parking lot and the drop-off loop to each interior stop, with the written steps |
 | `trails.json` | Trails view — each trail's use, difficulty, phase, length and path, plus the campus walks that can be previewed |
 | `heightfield.json` | Precomputed terrain/building height map used to hide markers blocked from view and to keep the trail-preview camera above ground |
 | `TRPL_campus_web.glb` | Web-optimized campus model — Draco-compressed, GPU-instanced (7.7 MB) |
 | `img/` | Logo (`TRPL_Wordmark_Black_RGB.svg`), POI images (`img/poi/`) and gallery photos (`img/poi/inside/`, from trlibrary.com) |
 | `tools/interior/` | Scripts and data used to build the interior and exterior details (reference only) |
+| `tools/directions/` | Script that builds `directions.json` from typed waypoints |
 | `tools/trails/` | Scripts and registration data used to extend the terrain and build the trails (reference only) |
 | `examples/` | Example host pages, e.g. the Maah Daah Hey 100 race-day mockup with a custom POI set |
 | `CNAME` | Custom domain for GitHub Pages |
@@ -81,7 +83,7 @@ These sit on the model's simplified facades, so they show where the features are
 - **Preview:** the camera follows the trail from behind and above. The bar at the bottom has play/pause, a scrubber, reverse direction (two-way trails), speed (1×, 2×, 0.5×) and close. Dragging the map pauses the preview; Space toggles play; Esc closes.
 - **Campus walks:** the Boardwalk and the Green Roof Walking Path preview the same way, from the trails card or from the **Preview this walk** button in their point-of-interest panels in the Outside view.
 - **Deep links:** `?trails` opens the Trails view, `?trail=106` opens a trail, `?trail=106&play` starts its preview, `?walk=boardwalk` or `?walk=green-roof-path` starts a walk. The `?v=` token records the Trails view.
-- **Embeds:** `data-trails`, `data-trail="106"` and `data-play` on the `embed.js` script tag. Host pages can `postMessage({type:'trpl:trails'})`, `{type:'trpl:trail', id:'106', play:true}` or `{type:'trpl:walk', id:'boardwalk'}`.
+- **Embeds:** `data-trails`, `data-trail="106"`, `data-walk="boardwalk"` and `data-play` on the `embed.js` script tag. Host pages can `postMessage({type:'trpl:trails'})`, `{type:'trpl:trail', id:'106', play:true}` or `{type:'trpl:walk', id:'boardwalk'}`.
 - **Content:** `trails.json`. Add a `description` to a trail to replace the default panel sentence. The network name shown above the trail title is the `network` field.
 
 **How it was built.**
@@ -96,6 +98,33 @@ These sit on the model's simplified facades, so they show where the features are
 - Near the campus, trail positions are adjusted to meet the boardwalk and drives (see Registration), so they can sit some yards off their true ground position there.
 - The lidar predates construction, so it is used only outside the original terrain.
 - Elevation figures are estimates from the concept alignment.
+
+## Directions
+
+**Directions** (top center, or the **Directions from parking** button in any interior stop's panel) draws a walking route from the parking lot to a space inside the Library, lists the steps in a card on the left, and plays a walk-through: the camera follows the route up the walk, the roof lifts at the Breezeway, and the view changes floor when the route goes upstairs.
+
+- **Destinations:** every stop in `interior.json` (the 12 spaces and all 32 galleries). Gallery routes go in at Orientation and follow the recommended route in order.
+- **Starting from:** *Parking lot* (the main lot) or *Drop-off loop* (the bus loop, drop-off, EV parking and ADA accessible parking shown on the printed campus map).
+- **Upper floor:** *Stairs* or *Elevator* for the Executive Board Room and the Upper Floor Reception. Choosing the drop-off loop selects the elevator.
+- **Card:** distance and walking time, the steps (select one to jump there), **Show me** to play, and **Copy a link to these directions**.
+- **Player:** the same bar as the trail preview: play/pause, scrubber, speed, close. Dragging the map pauses; Space toggles play; Esc closes.
+- **Links:** `?to=auditorium` opens the route, `&play` starts the walk-through, `&from=drop` starts at the drop-off loop, `&via=elevator` (or `stairs`) picks the way upstairs. Example: `https://campus.labs.trlibrary.com/?to=board-room&from=drop&via=elevator&play`. Aliases in `directions.json` (`barry-auditorium`, `store`, `restaurant`, `lobby`) also work.
+- **Embeds:** `data-directions="auditorium"`, with optional `data-from="drop"`, `data-via="elevator"` and `data-play`, on the `embed.js` script tag. Host pages can `postMessage({type:'trpl:directions', to:'auditorium', from:'drop', play:true})` (omit `to` to close) and receive `trpl:directions` and `trpl:step` messages back.
+- **Embed builder:** the **Embed** button (top left) builds the code and a share link for the current view, for directions to a space, or for a trail or walk.
+
+**How it was built.** `tools/directions/build_directions.py` holds the waypoints and writes `directions.json`.
+1. **Outside.** Waypoints follow the path meshes in the campus model: from the lot's corner past the Trailhead & Swings, along the timber wall, up the walk beside the Rock Garden to the Breezeway.
+2. **Inside.** Waypoints are typed in pixels of the published exhibit map and converted with the same registration the interior uses (`tools/interior/web2ft.json`). Door positions come from the exhibit map. The upper-floor stair and elevator come from the upper-floor markers in `interior.json` (sheet A202).
+3. **Routes.** The file stores short segments, each naming the segment walked before it. A route is the chain that ends at the destination, so a fix to one hallway fixes every route that uses it.
+4. **Drawing.** The viewer builds the route line at run time as flat ribbons in the 3D scene, so changing `directions.json` needs no change to the model.
+
+**To correct a route:** edit the waypoints or the step wording in `SEGS` and `DEST`, run `python3 build_directions.py` in `tools/directions/`, and commit `directions.json`.
+
+**Known approximations:**
+- The route to the Auditorium ends in the East Wing Lobby; the exhibit map does not show which doors lead into the hall.
+- The upper-floor hall between the reception and the Executive Board Room is private space on the map, so that stretch of the line is drawn straight across it.
+- Distances use the building scale (1 unit = 33.3 ft); walking time assumes about 3 mph.
+- Routes have not been walked on site. Confirm doors and accessible paths with visitor services before promoting a route.
 
 ## Points of interest (POIs)
 
@@ -192,4 +221,4 @@ A local server is required because browsers won't load the GLB or `pois.json` fr
 
 ## Deploying
 
-Every push to `main` triggers the Pages workflow automatically. No build step is required — the site is static. The workflow publishes `index.html`, `pois.json`, `TRPL_campus_web.glb`, `img/`, and `CNAME`.
+Every push to `main` triggers the Pages workflow automatically. No build step is required — the site is static. The workflow publishes `index.html`, `editor.html`, `embed.js`, the JSON data files (`pois.json`, `interior.json`, `trails.json`, `directions.json`, `heightfield.json`), `TRPL_campus_web.glb`, `img/`, `examples/` and `CNAME`.

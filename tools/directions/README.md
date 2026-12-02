@@ -1,0 +1,15 @@
+# Directions
+
+`build_directions.py` writes `../../directions.json`, the walking routes the campus map draws from the parking lot (or the drop-off loop) to each interior stop.
+
+```bash
+cd tools/directions
+python3 build_directions.py     # needs numpy
+```
+
+It reads `interior.json`, `heightfield.json`, `tools/interior/web2ft.json` and `tools/interior/route_cm.json`, all in this repo.
+
+- `SEGS` holds the path segments. Outdoor points are `('m', x, z)` in model units (use `?edit` on the map and right-click to read a position). Indoor points are `('w', u, v)` in pixels of the published exhibit map at 1767 px wide.
+- `frm` names the segment walked before this one. A dict picks by option: `start` (`lot` or `drop`) or `level` (`stairs` or `elevator`).
+- `step` is the written instruction that starts at that segment. `DEST` gives each stop its last segment and its closing line.
+- Gallery routes are cut from the recommended exhibit route in `tools/interior/route_cm.json`.

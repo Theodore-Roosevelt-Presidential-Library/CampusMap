@@ -302,6 +302,87 @@
   .panel .pplay:hover { background:var(--accent-dark); }
   .panel .pplay svg { width:14px; height:14px; fill:currentColor; }
   .panel .tnote { font-family:var(--font-ui); font-size:12px; line-height:1.45; color:#6b7075; margin:0 0 16px; }
+
+  /* directions: route card (left), markers on the map, and the Directions button in a stop's panel */
+  .dcard { position:absolute; left:20px; top:76px; z-index:6; width:316px; max-width:calc(100vw - 40px); max-height:calc(100% - 76px - 92px);
+    display:none; flex-direction:column; background:rgba(255,255,255,.97); border:1px solid var(--line); border-radius:4px;
+    box-shadow:0 4px 18px rgba(0,0,0,.12); font-family:var(--font-ui); }
+  .embedded .dcard { top:12px; left:12px; max-height:calc(100% - 12px - 84px); }
+  .stage.dirs .dcard { display:flex; }
+  .stage.dirs .tcard { display:none !important; }
+  .dcard-h { display:flex; align-items:flex-start; gap:8px; padding:11px 10px 9px 14px; }
+  .dcard-h .dt { flex:1; min-width:0; }
+  .dcard-h .dk { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b7075; }
+  .dcard-h h3 { font-family:var(--font-display); font-weight:800; text-transform:uppercase; letter-spacing:.03em; font-size:22px; line-height:1.05; margin:2px 0 0; color:var(--text); }
+  .dcard-h button { flex:none; width:30px; height:30px; border:0; background:none; cursor:pointer; color:#54585d; font-size:22px; line-height:1; border-radius:2px;
+    display:flex; align-items:center; justify-content:center; }
+  .dcard-h button:hover { color:var(--accent-dark); }
+  .dcard-h button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
+  .dcard.closed #dFold svg { transform:rotate(180deg); }
+  .dnow { display:none; padding:0 14px 10px; font-size:13px; line-height:1.35; color:var(--text); }
+  .dcard.closed .dnow { display:block; }
+  .dcard.closed .dcard-b { display:none; }
+  .dcard-b { overflow:auto; padding:10px 14px 12px; border-top:1px solid var(--line); }
+  .dcard select { width:100%; font-family:var(--font-ui); font-size:13px; padding:7px 8px; border:1px solid var(--line); border-radius:2px; background:#fff; color:var(--text); }
+  .dcard .dlab { display:block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b7075; margin:10px 0 4px; }
+  .dcard-b > .dlab:first-child { margin-top:0; }
+  .dopt { display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; }
+  .dopt button { flex:1; font-family:var(--font-ui); font-weight:700; font-size:12.5px; color:#54585d; background:#fff; border:0; padding:8px 6px; min-height:36px; cursor:pointer; }
+  .dopt button + button { border-left:1px solid var(--line); }
+  .dopt button[aria-pressed="true"] { background:var(--text); color:#fff; }
+  .dopt button:focus-visible, .dcard select:focus-visible, .dsteps li:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .dcard .dsub { font-size:11px; line-height:1.4; color:#6b7075; margin:5px 0 2px; }
+  .dcard .dsub:empty { display:none; }
+  .dsum { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0 6px; }
+  .dsum b { font-size:14px; color:var(--text); }
+  .dsum button { flex:none; white-space:nowrap; font-family:var(--font-ui); font-weight:700; font-size:13px; display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    background:var(--accent); color:#25282a; border:1px solid var(--accent-dark); padding:7px 14px; border-radius:2px; }
+  .dsum button:hover { background:var(--accent-dark); }
+  .dsum button svg { width:11px; height:11px; fill:currentColor; }
+  .dsteps { list-style:none; margin:0; padding:0; }
+  .dsteps li { display:grid; grid-template-columns:26px 1fr; gap:10px; padding:9px 6px 9px 4px; border-top:1px solid #efece6; cursor:pointer; border-radius:2px; }
+  .dsteps li:hover { background:#f7f5f0; }
+  .dsteps li.cur { background:#fbeee8; }
+  .dsteps .di { width:26px; height:26px; border-radius:50%; border:1.5px solid var(--navy); color:var(--navy); display:flex; align-items:center; justify-content:center; background:#fff; }
+  .dsteps li.cur .di, .dsteps li.end .di { background:var(--navy); color:#fff; }
+  .dsteps .di svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .dsteps .dx { font-size:13px; line-height:1.4; color:var(--text); }
+  .dsteps .dx small { display:block; font-size:11px; color:#6b7075; margin-top:2px; }
+  .dlink { display:inline-flex; align-items:center; gap:7px; margin:10px 0 0; padding:7px 10px; font-family:var(--font-ui); font-weight:700; font-size:12px; color:var(--text);
+    background:#fff; border:1px solid var(--line); border-radius:2px; cursor:pointer; }
+  .dlink:hover { border-color:var(--accent); color:var(--accent-dark); }
+  .dlink svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .dcard .note { font-size:11px; line-height:1.4; color:#6b7075; margin:10px 0 0; }
+  @media (max-width:720px){ .dcard{ top:12px; left:12px; right:12px; width:auto; max-width:none; max-height:50%; } .stage.dirs .embed-btn{ display:none; } .dcard-h h3{ font-size:19px; }
+    .stage.dirs .modebar { display:none; } .panel.open ~ .dcard { display:none !important; } }
+  .dmk { display:none; align-items:center; justify-content:center; pointer-events:none; }
+  .stage.dirs .dmk { display:flex; }
+  .dmk .pin { min-width:26px; height:26px; padding:0 7px; border-radius:13px; background:var(--accent); color:#25282a; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4);
+    font-family:var(--font-ui); font-weight:700; font-size:12px; line-height:22px; text-align:center; white-space:nowrap; }
+  .dmk.end .pin { background:var(--navy); color:#fff; }
+  .dmk.you .pin { min-width:0; width:18px; height:18px; padding:0; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 2px var(--accent-dark), 0 1px 5px rgba(0,0,0,.45); }
+  .stage.dirs:not(.dir-go) .dmk.you, .stage.dirs.dir-end .dmk.you { display:none; }
+  .stage.dirs.playing .ist:not(.active) { opacity:.55; }
+  .stage.dirs.playing .dcard { max-height:min(46%, calc(100% - 76px - 92px)); }
+  .panel .pdir { background:#fff; }
+  .panel .pdir:hover { background:var(--accent); }
+  .panel .pdir svg { fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; width:16px; height:16px; }
+  .embed-card .eopt { margin:0 0 12px; }
+  .embed-card .egrid { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; align-items:center; margin:0 0 12px; }
+  .embed-card .egrid label { margin:0; }
+  .embed-card select { font-family:var(--font-ui); font-size:13px; padding:7px 8px; border:1px solid var(--line); border-radius:2px; background:#fff; color:var(--text); min-width:0; width:100%; }
+  .embed-card .echk { display:flex; align-items:center; gap:8px; font-size:13px; margin:0 0 12px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:400; color:var(--text); }
+  .embed-card .echk input { width:16px; height:16px; accent-color:var(--text); }
+  .embed-card textarea.one { height:44px; min-height:0; }
+  .embed-card [hidden] { display:none !important; }
+  .embed-card { max-height:calc(100vh - 32px); overflow:auto; }
+  .dirbtn { font-family:var(--font-ui); font-weight:700; font-size:13px; color:var(--text); background:rgba(255,255,255,.95); border:1px solid var(--line); border-radius:2px;
+    padding:9px 14px; min-height:38px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .dirbtn:hover { border-color:var(--accent); color:var(--accent-dark); }
+  .dirbtn svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .dirbtn[hidden] { display:none; }
+  .embedded .dirbtn { padding:8px 11px; font-size:12px; min-height:34px; }
+  @media (max-width:560px){ .dirbtn{ padding:8px 10px; font-size:12px; } }
   /* trail preview player, lower center (takes the place of the controls guide) */
   .player { position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:6; display:none; align-items:center; gap:14px;
     width:min(560px, calc(100vw - 32px)); padding:10px 12px; background:rgba(255,255,255,.96); border:1px solid var(--line);
@@ -370,6 +451,7 @@
       <button id="btnL1" aria-pressed="true">Main floor</button>
       <button id="btnL2" aria-pressed="false">Upper floor</button>
     </div>
+    <button class="dirbtn" id="dirBtn" hidden><svg viewBox="0 0 24 24"><path d="M5 20V9a3 3 0 0 1 3-3h10"/><path d="M15 3l3 3-3 3"/></svg>Directions</button>
   </div>
 
   <div class="layers" id="layers" role="dialog" aria-label="Map layers">
@@ -440,6 +522,30 @@
     </div>
   </aside>
 
+  <aside class="dcard" id="dcard" aria-label="Directions">
+    <div class="dcard-h">
+      <div class="dt"><div class="dk" id="dKick">Directions</div><h3 id="dTitle"></h3></div>
+      <button id="dFold" aria-label="Show or hide the steps" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button id="dClose" aria-label="Close directions">×</button>
+    </div>
+    <div class="dnow" id="dNow" aria-live="polite"></div>
+    <div class="dcard-b">
+      <label class="dlab" for="dDest">Going to</label>
+      <select id="dDest"></select>
+      <span class="dlab" id="dStartLab">Starting from</span>
+      <div class="dopt" id="dStart" role="group" aria-labelledby="dStartLab"></div>
+      <p class="dsub" id="dStartNote"></p>
+      <div id="dLevelWrap" hidden>
+        <span class="dlab" id="dLevelLab">Up to the upper floor by</span>
+        <div class="dopt" id="dLevel" role="group" aria-labelledby="dLevelLab"></div>
+      </div>
+      <div class="dsum"><b id="dSum"></b><button id="dPlay" type="button"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Show me</button></div>
+      <ol class="dsteps" id="dSteps"></ol>
+      <button class="dlink" id="dLink" type="button"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy a link to these directions</span></button>
+      <p class="note" id="dNote">Distances and times are estimates from the campus model. Follow posted signs on site.</p>
+    </div>
+  </aside>
+
   <div class="player" id="player" role="group" aria-label="Trail preview">
     <button id="plToggle" aria-label="Pause"></button>
     <div class="plmid">
@@ -460,11 +566,37 @@
   <div class="embed-modal" id="embedModal">
     <div class="embed-card">
       <button class="x" id="embedClose" aria-label="Close">×</button>
-      <h2>Embed this view</h2>
-      <p>Paste this into a web page. The current camera angle, zoom, open point of interest and inside/outside view are carried in the link, so it opens exactly where you are now.</p>
-      <label>JavaScript embed</label>
+      <h2>Embed the map</h2>
+      <div class="dopt eopt" id="eKind" role="group" aria-label="What to embed">
+        <button type="button" data-k="view" aria-pressed="true">This view</button>
+        <button type="button" data-k="dir" aria-pressed="false">Directions to a space</button>
+        <button type="button" data-k="trail" aria-pressed="false">A trail or walk</button>
+      </div>
+      <p id="eHelpView">The current camera angle, zoom, open point of interest and inside/outside view are carried in the code, so it opens exactly where you are now.</p>
+      <div id="eDir" hidden>
+        <p>Opens the map with a walking route drawn to one space, with written steps beside it.</p>
+        <div class="egrid">
+          <label for="eDest">Going to</label><select id="eDest"></select>
+          <label for="eFrom">Starting from</label><select id="eFrom"><option value="lot">Parking lot</option><option value="drop">Drop-off loop (ADA accessible parking)</option></select>
+          <label for="eVia" class="evia">Upper floor by</label><select id="eVia" class="evia"><option value="stairs">Stairs</option><option value="elevator">Elevator</option></select>
+        </div>
+        <label class="echk"><input type="checkbox" id="ePlay" checked>Start the walk-through as soon as the map loads</label>
+      </div>
+      <div id="eTrail" hidden>
+        <p>Opens the map on one trail or campus walk, ready to preview from end to end.</p>
+        <div class="egrid"><label for="ePath">Path</label><select id="ePath"></select></div>
+        <label class="echk"><input type="checkbox" id="ePlayT" checked>Start the preview as soon as the map loads</label>
+      </div>
+      <div class="egrid">
+        <label for="eHeight">Height</label>
+        <select id="eHeight"><option value="600">600 px</option><option value="480">480 px</option><option value="720">720 px</option><option value="80vh">80% of the window</option><option value="fill">Fill the rest of the window</option></select>
+      </div>
+      <label for="embedJs">Code to paste into a web page</label>
       <textarea id="embedJs" readonly></textarea>
-      <button class="copy" data-target="embedJs">Copy script</button>
+      <button class="copy" data-target="embedJs">Copy code</button>
+      <label for="embedLink">Link to share</label>
+      <textarea id="embedLink" class="one" readonly></textarea>
+      <button class="copy" data-target="embedLink">Copy link</button>
     </div>
   </div>
 </div>
@@ -537,6 +669,7 @@
     if (EDIT) p.set('edit', '');
     if (params.get('pois')) p.set('pois', params.get('pois'));
     if (currentPOI && currentPOI._trail) p.set('trail', currentPOI._trail.id);
+    if (DIR) { p.set('to', DIR.dest.id); if (DIR.start !== 'lot') p.set('from', DIR.start); if (DIR.hasLevel && DIR.level !== 'stairs') p.set('via', DIR.level); }
     history.replaceState(null, '', location.pathname + '?' + p.toString());
   }
   function scheduleURL(){ clearTimeout(urlTimer); urlTimer = setTimeout(updateURL, 300); }
@@ -661,7 +794,8 @@
     pDesc.textContent = p.description || '';
     const walk = !p._trail && p.id ? WALKS.find(w => w.poi === p.id) : null;      // the boardwalk and roof path can be previewed too
     const pExtra = document.getElementById('pExtra'); pExtra.innerHTML = p._extra || (walk ? walkExtra(walk) : '');
-    const playBtn = pExtra.querySelector('.pplay'); if (playBtn) playBtn.onclick = () => startPreview(p._trail || walk);
+    const playBtn = pExtra.querySelector('.pplay:not(.pdir)'); if (playBtn) playBtn.onclick = () => startPreview(p._trail || walk);
+    if (p._inside && dirDest(p.id)) { pExtra.insertAdjacentHTML('beforeend', DIR_BTN); pExtra.querySelector('.pdir').onclick = () => dirOpen(p.id, { play: true }); }
     if (p.cta && p.cta.url){ pCta.textContent = p.cta.label || 'Learn more'; pCta.href = p.cta.url; pCta.style.display = 'inline-block'; }
     else { pCta.style.display = 'none'; }
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
@@ -671,7 +805,7 @@
   function closePanel(){ panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); clearActive();
     if (currentPOI){ currentPOI = null; updateURL(); } }
   document.getElementById('panelClose').onclick = closePanel;
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (PLAYER) stopPreview(); else closePanel(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (PLAYER) stopPreview(); else if (currentPOI) closePanel(); else if (DIR) dirClose(); } });
 
   // Toggle POI markers on/off for a clean view.
   const poiToggle = document.getElementById('poiToggle');
@@ -743,6 +877,7 @@
     if (d.type === 'trpl:setPOIs' && Array.isArray(d.pois)) { closePanel(); loadPOIs(d.pois, false); }
     else if (d.type === 'trpl:mode') { setMode(!!d.inside, d.level === 2 ? 2 : 1); }
     else if (d.type === 'trpl:trails') { setTrails(d.on !== false); }
+    else if (d.type === 'trpl:directions') { if (d.to) dirOpen(d.to, { start: d.from, level: d.via, play: !!d.play }); else dirClose(); }
     else if (d.type === 'trpl:walk' && WALKS.find(x => x.id === d.id)) { startPreview(WALKS.find(x => x.id === d.id)); }
     else if (d.type === 'trpl:trail' && trailById(d.id)) { openTrail(trailById(d.id), true); if (d.play) startPreview(trailById(d.id)); }
     else if (d.type === 'trpl:focus' && d.id && stopById(d.id)) { openStop(stopById(d.id), true); }
@@ -807,7 +942,7 @@
       show(sc.getObjectByName('TRAILS'), false);
       TRAILS.forEach(t => show(sc.getObjectByName('TRAIL_' + t.id), on(t.phase)));
       ['TRAIL_HUBS', 'TRAIL_HUBS_rim'].forEach(n => show(sc.getObjectByName(n), on(1) || on(2)));
-    } if (sc && sc.queueRender) sc.queueRender();
+    } dirVisibility(); if (sc && sc.queueRender) sc.queueRender();
   }
 
   // Interior camera framing (model units; the campus model is roughly 1 unit = 33 ft)
@@ -831,7 +966,7 @@
   function setMode(inside, level, opts = {}){
     const wasInside = INSIDE, oldLevel = LEVEL;
     INSIDE = !!inside; LEVEL = level === 2 ? 2 : 1;
-    if (INSIDE && PLAYER) stopPreview(true);
+    if (INSIDE && PLAYER && !PLAYER.t.dir) stopPreview(true);
     if (INSIDE && TRAILMODE) { TRAILMODE = false; stage.classList.remove('trails'); mv.maxCameraOrbit = `auto 88deg ${MAX_R}m`; if (currentPOI && currentPOI._trail) closePanel(); }
     document.getElementById('btnTr').setAttribute('aria-pressed', String(TRAILMODE));
     stage.classList.toggle('inside', INSIDE);
@@ -924,7 +1059,7 @@
   mv.addEventListener('load', () => { modelReady = true; groups = null; applyVisibility(); setTimeout(interiorStart, 260); });
   fetch('interior.json', { cache: 'no-cache' })
     .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { STOPS = d.stops || []; MARKERS = d.markers || []; renderInterior(); interiorReady = true; interiorStart(); })
+    .then(d => { STOPS = d.stops || []; MARKERS = d.markers || []; renderInterior(); interiorReady = true; interiorStart(); if (typeof dirsStart === 'function') dirsStart(); })
     .catch(() => { document.getElementById('modebar').style.display = 'none'; });
 
   // ---------- Trails ----------
@@ -1013,6 +1148,7 @@
   const TRAILS_MAX_R = 760;
   function setTrails(on, opts = {}){
     on = !!on && TRAILS.length > 0;
+    if (on && DIR) dirClose();
     if (on && INSIDE) setMode(false, LEVEL, { keepCamera: true });
     if (!on && PLAYER) stopPreview(true);
     const was = TRAILMODE; TRAILMODE = on;
@@ -1071,9 +1207,10 @@
     const key = done ? 'again' : (p.playing ? 'pause' : 'play');
     if (plToggle.dataset.k !== key) { plToggle.dataset.k = key; plToggle.innerHTML = PL_ICON[key]; plToggle.setAttribute('aria-label', done ? 'Play again' : (p.playing ? 'Pause' : 'Play')); }
     const ft = p.t.lengthFt * f;
-    document.getElementById('plDist').textContent = p.t.lengthFt < 530 ? `${feet(Math.round(ft / 10) * 10)} of ${feet(p.t.lengthFt)}` : `${(ft / 5280).toFixed(2)} of ${(p.t.lengthFt / 5280).toFixed(1)} mi`;
+    document.getElementById('plDist').textContent = (p.t.dir || p.t.lengthFt < 530) ? `${feet(Math.round(ft / 10) * 10)} of ${feet(p.t.lengthFt)}` : `${(ft / 5280).toFixed(2)} of ${(p.t.lengthFt / 5280).toFixed(1)} mi`;
   }
   function previewCamera(dt, snap){
+    if (PLAYER.t.dir) return dirCamera(dt, snap);
     const p = PLAYER, c = pathAt(p.g, p.s), a = pathAt(p.g, p.s - 2), b = pathAt(p.g, p.s + 3);
     let dx = b[0] - a[0], dz = b[2] - a[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const thT = Math.atan2(-dx, -dz);                               // camera sits behind the direction of travel
@@ -1093,7 +1230,8 @@
     const p = PLAYER; if (!p) return;
     const dt = p.last ? Math.min(0.1, (now - p.last) / 1000) : 0; p.last = now;
     if (p.playing) {
-      p.s = Math.min(p.len, p.s + p.speed * SPEEDS[p.sp] * dt);
+      p.s = Math.min(p.len, p.s + (p.t.dir ? dirSpeed(p) : p.speed) * SPEEDS[p.sp] * dt);
+      if (p.t.dir) dirSync(p);
       previewCamera(dt, false);
       if (p.s >= p.len) p.playing = false;
       previewUI();
@@ -1103,8 +1241,10 @@
   function startPreview(t){
     if (!t) return;
     if (PLAYER) stopPreview(true);
-    if (INSIDE) setMode(false, LEVEL, { keepCamera: true });
-    const isWalk = t.kind === 'walk';
+    if (DIR && !t.dir) dirClose();
+    if (INSIDE && !t.dir) setMode(false, LEVEL, { keepCamera: true });
+    if (t.dir && TRAILMODE) setTrails(false, { keepCamera: true });
+    const isWalk = t.kind === 'walk' || !!t.dir;
     if (!isWalk) {
       if (!TRAILMODE) setTrails(true, { keepCamera: true });
       const cb = tcard.querySelector(`input[data-ly="trails${t.phase}"]`); if (cb && !cb.checked) { cb.checked = true; cb.onchange(); }
@@ -1117,8 +1257,11 @@
     stage.classList.add('playing'); layersEl.classList.remove('open');
     document.getElementById('plRev').hidden = !!t.oneWay; document.getElementById('plSpeed').textContent = '1×';
     document.getElementById('plTitle').textContent = isWalk ? t.title : `${t.title} · ${t.type}`;
+    document.getElementById('player').setAttribute('aria-label', t.dir ? 'Directions' : 'Trail preview');
+    if (t.dir) { stage.classList.add('dir-go'); if (matchMedia('(max-width:720px)').matches) dFoldSet(false); }
     mv.interpolationDecay = 120; mv.minCameraOrbit = 'auto 6deg 1m'; mv.maxFieldOfView = PREVIEW_FOV + 'deg'; mv.fieldOfView = PREVIEW_FOV + 'deg';
     userMoved = true; plToggle.dataset.k = '';
+    if (t.dir) dirSync(PLAYER);
     previewCamera(0, true); previewUI();
     PLAYER.raf = requestAnimationFrame(previewFrame);
     if (EMBEDDED) parent.postMessage({ type: 'trpl:preview', id: t.id, playing: true }, '*');
@@ -1126,6 +1269,8 @@
   function stopPreview(silent){
     const p = PLAYER; if (!p) return;
     cancelAnimationFrame(p.raf); PLAYER = null; stage.classList.remove('playing');
+    if (p.t.dir) { mv.interpolationDecay = 180; mv.fieldOfView = START_FOV; mv.maxFieldOfView = START_FOV; if (!silent) dirOverview();
+      if (EMBEDDED) parent.postMessage({ type: 'trpl:preview', id: p.t.id, playing: false }, '*'); return; }
     mv.interpolationDecay = 180; mv.fieldOfView = START_FOV; mv.maxFieldOfView = START_FOV; mv.minCameraOrbit = `auto 6deg ${MIN_R}m`;
     if (!silent && !p.isWalk) openTrail(p.t, true);                // back to the overview of that trail
     else if (!silent) {                                            // a campus walk: back to where the visitor was
@@ -1136,14 +1281,14 @@
     if (EMBEDDED) parent.postMessage({ type: 'trpl:preview', id: p.t.id, playing: false }, '*');
   }
   plToggle.onclick = () => { const p = PLAYER; if (!p) return;
-    if (p.s >= p.len) { p.s = 0; p.playing = true; p.last = 0; previewCamera(0, true); }
+    if (p.s >= p.len) { p.s = 0; p.playing = true; p.last = 0; if (p.t.dir) dirSync(p); previewCamera(0, true); }
     else { p.playing = !p.playing; p.last = 0; if (p.playing) previewCamera(0, true); }
     previewUI(); };
   document.getElementById('plClose').onclick = () => stopPreview();
   document.getElementById('plSpeed').onclick = (e) => { const p = PLAYER; if (!p) return; p.sp = (p.sp + 1) % SPEEDS.length; e.currentTarget.textContent = SPEEDS[p.sp] + '×'; };
   document.getElementById('plRev').onclick = () => { const p = PLAYER; if (!p || p.t.oneWay) return;      // walk it the other way from the same spot
     p.rev = !p.rev; p.g = pathPrep(p.t, p.rev); p.s = p.len - p.s; previewCamera(0, true); previewUI(); };
-  function previewSeek(f){ const p = PLAYER; if (!p) return; p.s = Math.max(0, Math.min(1, f)) * p.len; previewCamera(0, true); previewUI(); }
+  function previewSeek(f){ const p = PLAYER; if (!p) return; p.s = Math.max(0, Math.min(1, f)) * p.len; if (p.t.dir) dirSync(p); previewCamera(0, true); previewUI(); }
   plTrack.addEventListener('pointerdown', (e) => { const r = plTrack.getBoundingClientRect(); previewSeek((e.clientX - r.left) / r.width);
     const mvh = ev => previewSeek((ev.clientX - r.left) / r.width), up = () => { removeEventListener('pointermove', mvh); removeEventListener('pointerup', up); };
     addEventListener('pointermove', mvh); addEventListener('pointerup', up); });
@@ -1162,7 +1307,7 @@
     return best;
   }
   function trailAtPoint(cx, cy){
-    if (INSIDE || PLAYER || !TRAILS.length) return null;
+    if (INSIDE || PLAYER || DIR || !TRAILS.length) return null;
     const hit = mv.positionAndNormalFromPoint(cx, cy); if (!hit || !hit.position) return null;
     return trailNear(hit.position, Math.max(0.3, mv.getCameraOrbit().radius * 0.012));   // a little slack that grows as the view pulls back
   }
@@ -1186,7 +1331,8 @@
     trailsStarted = true; applyVisibility();
     const t = params.get('trail') && trailById(params.get('trail'));
     const w = params.get('walk') && WALKS.find(x => x.id === params.get('walk'));
-    if (w) setTimeout(() => startPreview(w), 400);
+    if (w && params.has('still')) { const poi = POIS.find(x => x.id === w.poi); if (poi) setTimeout(() => { const c = poi.position.split(/\s+/).map(Number); mv.cameraTarget = `${c[0]}m ${c[1]}m ${c[2]}m`; openPanel(poi, mv.querySelector('[slot="hotspot-poi-' + poi.id + '"]')); }, 400); }
+    else if (w) setTimeout(() => startPreview(w), 400);
     else if (t) { setTrails(true, { keepCamera: true }); openTrail(t, !initial); if (params.has('play')) setTimeout(() => startPreview(t), 400); }
     else if (params.has('trails') || (initial && initial.mode === 3)) setTrails(true, { keepCamera: !!initial });
   }
@@ -1195,6 +1341,236 @@
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(d => { TRAILS = d.trails || []; WALKS = d.walks || []; NETWORK = d.network || ''; renderTrails(); renderTrailList(); trailsReady = true; trailsStart(); })
     .catch(() => { stage.classList.add('no-trails'); });
+
+
+  // ---------- Directions ----------
+  // directions.json holds short path segments (parking lot, drop-off loop, the walk to the Library, the Breezeway, each door, each hall).
+  // A route is the chain of segments that ends at the destination. The line is drawn into the 3D scene, the trail-preview player
+  // walks the camera along it, and the roof lifts when the route goes under it. Built by tools/directions/build_directions.py.
+  let DIRS = null, DIR = null, dirsReady = false, dirsStarted = false, dirMat = null;
+  const D_ICON = {
+    parking:'<svg viewBox="0 0 24 24"><path d="M8 20V5h5a4 4 0 0 1 0 8H8"/></svg>',
+    dropoff:'<svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4M4 16h16M7 16v2M17 16v2M5.5 12h13"/></svg>',
+    walk:'<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.6"/><path d="M13 8l-3 3v4M13 8l1 5 3 2M10 15l-2 5M14 13l1 7"/></svg>',
+    left:'<svg viewBox="0 0 24 24"><path d="M17 20v-8a3 3 0 0 0-3-3H6"/><path d="M9 6L6 9l3 3"/></svg>',
+    right:'<svg viewBox="0 0 24 24"><path d="M7 20v-8a3 3 0 0 1 3-3h8"/><path d="M15 6l3 3-3 3"/></svg>',
+    straight:'<svg viewBox="0 0 24 24"><path d="M12 20V5M7 10l5-5 5 5"/></svg>',
+    arrive:'<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
+  };
+  const dIcon = k => D_ICON[k] || (k === 'door' ? IN_ICON.entrance : IN_ICON[k]) || D_ICON.walk;
+  const DIR_BTN = `<button class="pplay pdir" type="button">${D_ICON.right}Directions from parking</button>`;
+  const dcard = document.getElementById('dcard'), dirBtn = document.getElementById('dirBtn');
+  function dirDest(id){
+    if (!DIRS || !id) return null;
+    id = String(id).toLowerCase(); id = DIRS.aliases[id] || id;
+    return DIRS.destinations[id] && stopById(id) ? id : null;
+  }
+  const dirStartKey = v => /^(drop|dropoff|drop-off|accessible|ada)$/i.test(v || '') ? 'drop' : 'lot';
+  const dirLevelKey = (v, start) => /^elev/i.test(v || '') ? 'elevator' : (/^stair/i.test(v || '') ? 'stairs' : (start === 'drop' ? 'elevator' : 'stairs'));
+  // Chain the segments back from the destination, then lay them end to end with the distance each step starts at.
+  function dirRoute(id, start, level){
+    const dest = DIRS.destinations[id], stop = stopById(id), pick = v => (v && typeof v === 'object') ? (v[start] || v[level]) : v;
+    const keys = []; let hasLevel = typeof dest.seg === 'object';
+    for (let k = pick(dest.seg), n = 0; k && n < 200; n++) { const sg = DIRS.segments[k]; if (!sg) break; keys.unshift(k); k = pick(sg.from); }
+    const path = [], zones = [], steps = []; let s = 0, ft = 0;
+    keys.forEach(k => {
+      const sg = DIRS.segments[k], P = sg.path;
+      const text = (k === 'g-start' && dest.follow) || sg.step;
+      if (text || !steps.length) steps.push({ text: text || '', icon: sg.icon || 'walk', s0: s, ft: 0, zone: sg.zone });
+      for (let i = path.length ? 1 : 0; i < P.length; i++) {
+        if (path.length) { const a = path[path.length - 1]; s += Math.hypot(P[i][0] - a[0], P[i][1] - a[1], P[i][2] - a[2]); }
+        path.push(P[i]); zones.push({ s, zone: sg.zone });
+      }
+      steps[steps.length - 1].ft += sg.ft; ft += sg.ft;
+    });
+    steps.forEach((st, i) => { st.s1 = i + 1 < steps.length ? steps[i + 1].s0 : s; });
+    steps.push({ text: dest.arrive, icon: 'arrive', s0: s, s1: s, ft: 0, zone: zones[zones.length - 1].zone, end: true });
+    const title = stop.title.replace(/^The /, '');
+    return { id: 'to-' + id, dir: true, kind: 'walk', oneWay: true, title: 'To ' + (/^(Salt|Orientation|Lockers)/.test(title) || stop.kind !== 'space' ? '' : 'the ') + title,
+             path, zones, steps, len: s, lengthFt: Math.round(ft / 10) * 10, hasLevel, keys };
+  }
+  const dirZoneAt = (r, s) => { const z = r.zones; let lo = 0, hi = z.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (z[m].s <= s) lo = m; else hi = m; } return (s >= z[hi].s ? z[hi] : z[lo]).zone; };
+
+  // The route line: flat ribbons added to the 3D scene, one per stretch outside, on the main floor and on the upper floor.
+  function dirGeometry(pts, w, lift){
+    const sc = threeScene(), ref = sc && sc.getObjectByName('INT_ROUTE'); if (!ref || !ref.geometry) return null;
+    const Geo = ref.geometry.constructor, Attr = ref.geometry.getAttribute('position').constructor;
+    const n = pts.length, pos = new Float32Array(n * 6), nor = new Float32Array(n * 6), idx = [];
+    for (let i = 0; i < n; i++) {                                  // offset each point along the corner's bisector so the ribbon keeps its width through turns
+      const c = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let ax = c[0] - a[0], az = c[2] - a[2], bx = b[0] - c[0], bz = b[2] - c[2]; const la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+      if (la < 1e-6) { ax = bx; az = bz; } else { ax /= la; az /= la; } if (lb < 1e-6) { bx = ax; bz = az; } else { bx /= lb; bz /= lb; }
+      let nx = -(az + bz), nz = ax + bx; const ln = Math.hypot(nx, nz);
+      if (ln < 0.2) { nx = -az; nz = ax; } else { nx /= ln; nz /= ln; }
+      const k = w * Math.min(1.8, 1 / Math.max(0.3, nx * -az + nz * ax)), y = c[1] + lift;
+      pos.set([c[0] + nx * k, y, c[2] + nz * k, c[0] - nx * k, y, c[2] - nz * k], i * 6); nor.set([0, 1, 0, 0, 1, 0], i * 6);
+      if (i) { const q = (i - 1) * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    }
+    const g = new Geo(); g.setAttribute('position', new Attr(pos, 3)); g.setAttribute('normal', new Attr(nor, 3));
+    g.setIndex(new Attr(n * 2 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1)); g.computeBoundingSphere();
+    return g;
+  }
+  function dirDraw(){
+    dirErase(); const sc = threeScene(), ref = sc && sc.getObjectByName('INT_ROUTE'); if (!DIR || !ref || !ref.material) return;
+    const host = sc.target || sc.getObjectByName('Target') || ref.parent;
+    const mat = (inside) => { const m = ref.material.clone(); m.color.set(0xe7805d); if (m.emissive) { m.emissive.set(0xe7805d); m.emissiveIntensity = 0.55; }
+      m.side = 2; m.transparent = true; m.opacity = 0.96; m.depthWrite = false; m.depthTest = !inside; m.polygonOffset = true; m.polygonOffsetFactor = -4; return m; };
+    const r = DIR.route, runs = []; let cur = null;
+    r.path.forEach((p, i) => { const z = r.zones[i].zone; if (!cur || cur.zone !== z) { const last = cur && cur.pts[cur.pts.length - 1]; cur = { zone: z, pts: last ? [z ? [p[0], p[1], p[2]] : last, p] : [p] }; if (last && z) cur.pts[0] = [last[0], z === 2 && last[1] < p[1] ? last[1] : p[1], last[2]]; runs.push(cur); } else cur.pts.push(p); });
+    DIR.meshes = runs.map(run => { const g = dirGeometry(run.pts, run.zone ? 0.03 : 0.11, run.zone ? 0.035 : 0.05); if (!g) return null;
+      const m = new ref.constructor(g, mat(run.zone > 0)); m.name = 'DIR_ROUTE'; m.renderOrder = 50; m.frustumCulled = false; m.userData.zone = run.zone; host.add(m); return m; }).filter(Boolean);
+    dirVisibility(); if (sc.queueRender) sc.queueRender();
+  }
+  function dirErase(){
+    if (!DIR || !DIR.meshes) return;
+    DIR.meshes.forEach(m => { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m.material.dispose(); }); DIR.meshes = null;
+    const sc = threeScene(); if (sc && sc.queueRender) sc.queueRender();
+  }
+  function dirVisibility(){
+    if (!DIR || !DIR.meshes) return;
+    DIR.meshes.forEach(m => { const z = m.userData.zone; m.visible = z === 0 || !INSIDE || (z === 2 ? LEVEL === 2 : LEVEL === 1); });
+  }
+  function dirMarker(name, cls, html, pos){
+    let el = mv.querySelector(`[slot="hotspot-dir-${name}"]`);
+    if (!el) { el = document.createElement('div'); el.slot = 'hotspot-dir-' + name; el.className = 'dmk ' + cls; el.dataset.normal = '0 1 0'; el.dataset.position = pos; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html; mv.appendChild(el); }
+    else { el.innerHTML = html; mv.updateHotspot({ name: 'hotspot-dir-' + name, position: pos }); }
+  }
+  const dPos = p => `${p[0].toFixed(3)}m ${(p[1] + 0.06).toFixed(3)}m ${p[2].toFixed(3)}m`;
+
+  // Camera: behind and above the walker outside; closer and steeper inside so the walls don't hide the route.
+  function dirCamera(dt, snap){
+    const p = PLAYER, r = p.t, zone = dirZoneAt(r, p.s), ins = zone > 0;
+    const c = pathAt(p.g, p.s), a = pathAt(p.g, p.s - (ins ? 0.35 : 1.4)), b = pathAt(p.g, p.s + (ins ? 0.7 : 2.2));
+    let dx = b[0] - a[0], dz = b[2] - a[2]; const L = Math.hypot(dx, dz);
+    if (L > 0.02) { dx /= L; dz /= L; const thT = Math.atan2(-dx, -dz);
+      if (snap || p.th == null) p.th = thT; else { let d = thT - p.th; d = Math.atan2(Math.sin(d), Math.cos(d)); p.th += d * Math.min(1, dt * (ins ? 1.5 : 2.2)); } }
+    else if (p.th == null) p.th = 0;
+    const narrow = (mv.clientWidth || innerWidth) < 720;
+    let RT = ins ? (zone === 2 ? 3.0 : 3.6) * (narrow ? 1.25 : 1) : 7.5, phT = 30;
+    if (p.s >= p.len - 1e-6 && DIR) {                               // arrived: ease back so the walker and the destination's marker are both in view
+      const d = DIR.dest.position.split(/\s+/).map(Number), gap = Math.hypot(d[0] - c[0], d[2] - c[2]);
+      c[0] = (c[0] + d[0]) / 2; c[2] = (c[2] + d[2]) / 2; RT = Math.max(RT, gap * 2.6 + 2.4); phT = 26; }
+    if (!ins) { phT = 24; const ty0 = c[1] + 0.2;
+      for (let ph = 62; ph >= 24; ph -= 6) { const sp = Math.sin(ph * DEG), cp = Math.cos(ph * DEG); let clear = true;
+        for (let k = 1; k <= 7; k++) { const f = k / 7 * RT, h = hAt(c[0] + f * sp * Math.sin(p.th), c[2] + f * sp * Math.cos(p.th));
+          if (h > -9000 && h > ty0 + f * cp - 0.06 - 0.03 * k) { clear = false; break; } }
+        if (clear) { phT = ph; break; } } }
+    if (snap || p.ph == null) { p.ph = phT; p.rr = RT; }
+    else { p.ph += (phT - p.ph) * Math.min(1, dt * (phT < p.ph ? 4 : 1.2)); p.rr += (RT - p.rr) * Math.min(1, dt * 2.2); }
+    mv.cameraTarget = `${c[0].toFixed(3)}m ${(c[1] + (ins ? 0.05 : 0.2)).toFixed(3)}m ${c[2].toFixed(3)}m`;
+    mv.cameraOrbit = `${(p.th / DEG).toFixed(2)}deg ${p.ph.toFixed(2)}deg ${p.rr.toFixed(2)}m`;
+  }
+  const dirSpeed = p => { const r = p.t; return dirZoneAt(r, p.s) ? r.vIn : r.vOut; };
+  // Keep the view (outside, main floor, upper floor), the walker's dot and the highlighted step in step with the position along the route.
+  function dirSync(p){
+    const r = p.t, zone = dirZoneAt(r, p.s), ins = zone > 0, lvl = zone === 2 ? 2 : 1;
+    if (INSIDE !== ins || (ins && LEVEL !== lvl)) { setMode(ins, lvl, { keepCamera: true }); mv.minCameraOrbit = 'auto 6deg 1m'; }
+    mv.updateHotspot({ name: 'hotspot-dir-you', position: dPos(pathAt(p.g, p.s)) });
+    stage.classList.toggle('dir-end', p.s >= p.len - 1e-6);
+    let i = r.steps.length - 1; if (p.s < r.len - 1e-6) { i = 0; while (i < r.steps.length - 2 && p.s >= r.steps[i].s1) i++; }
+    dirStep(i);
+  }
+  function dirStep(i){
+    if (!DIR || DIR.step === i) return; DIR.step = i;
+    const lis = document.querySelectorAll('#dSteps li'); lis.forEach((li, k) => li.classList.toggle('cur', k === i));
+    const st = DIR.route.steps[i]; document.getElementById('dNow').textContent = st ? st.text : '';
+    if (lis[i] && !dcard.classList.contains('closed')) { const b = dcard.querySelector('.dcard-b'), t = lis[i].offsetTop - b.offsetTop; if (t < b.scrollTop || t + lis[i].offsetHeight > b.scrollTop + b.clientHeight) b.scrollTop = Math.max(0, t - 40); }
+    if (EMBEDDED) parent.postMessage({ type: 'trpl:step', to: DIR.dest.id, index: i, text: st ? st.text : '' }, '*');
+  }
+  function dFoldSet(open){ dcard.classList.toggle('closed', !open); document.getElementById('dFold').setAttribute('aria-expanded', String(open)); }
+  document.getElementById('dFold').onclick = () => dFoldSet(dcard.classList.contains('closed'));
+  document.getElementById('dClose').onclick = () => dirClose();
+  document.getElementById('dPlay').onclick = () => { if (DIR) startPreview(DIR.route); };
+  // A link that opens straight onto a route: ?to=<stop id>, with &from=drop, &via=elevator and &play as needed.
+  function dirLink(id, start, level, play){
+    const q = new URLSearchParams(); q.set('to', id); if (start && start !== 'lot') q.set('from', start);
+    if (level && level !== 'stairs' && typeof DIRS.destinations[id].seg === 'object') q.set('via', level);
+    return location.origin + location.pathname + '?' + q.toString() + (play ? '&play' : '');
+  }
+  document.getElementById('dLink').onclick = (e) => { if (!DIR) return; const t = dirLink(DIR.dest.id, DIR.start, DIR.level, true), sp = e.currentTarget.querySelector('span');
+    const done = () => { sp.textContent = 'Link copied ✓'; setTimeout(() => { sp.textContent = 'Copy a link to these directions'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('Copy this link', t)); else prompt('Copy this link', t); };
+  dirBtn.onclick = () => dirOpen((currentPOI && currentPOI._inside && dirDest(currentPOI.id)) || 'main-lobby', {});
+  // The whole route from above, with the card kept clear on wide screens.
+  function dirOverview(){
+    if (!DIR) return; if (INSIDE) setMode(false, LEVEL, { keepCamera: true });
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; DIR.route.path.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); });
+    const W = mv.clientWidth || innerWidth, H = mv.clientHeight || innerHeight, k = 2 * Math.tan(15 * DEG), card = W > 720 ? 356 : 0;
+    const r = Math.max(MIN_R + 6, Math.min(MAX_R, Math.max((z1 - z0) * (card ? 1.45 : 2.7) / k, (x1 - x0) * 1.5 / (k * (W - card) / H))));
+    const shift = card / 2 / H * k * r;                              // wide screens: clear of the card on the left; phones: below the card
+    mv.cameraTarget = `${((x0 + x1) / 2 - shift).toFixed(2)}m 1.2m ${((z0 + z1) / 2 - (card ? 0 : 0.26 * k * r)).toFixed(2)}m`;
+    mv.cameraOrbit = `0deg 34deg ${r.toFixed(1)}m`; userMoved = true;
+    stage.classList.remove('dir-go', 'dir-end'); dirStep(0);
+  }
+  function dirCard(){
+    const r = DIR.route, stop = DIR.dest;
+    document.getElementById('dTitle').textContent = stop.title;
+    document.getElementById('dKick').textContent = 'Directions · ' + (stop.level === 2 ? 'Upper floor' : 'Main floor');
+    document.getElementById('dDest').value = stop.id;
+    const opt = (host, set, cur, pick) => { host.innerHTML = ''; Object.keys(set).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = set[k].title; b.setAttribute('aria-pressed', String(k === cur)); b.onclick = () => pick(k); host.appendChild(b); }); };
+    opt(document.getElementById('dStart'), DIRS.starts, DIR.start, k => dirOpen(stop.id, { start: k, level: k === 'drop' ? 'elevator' : DIR.level }));
+    document.getElementById('dStartNote').textContent = DIRS.starts[DIR.start].note || '';
+    document.getElementById('dLevelWrap').hidden = !r.hasLevel;
+    if (r.hasLevel) opt(document.getElementById('dLevel'), DIRS.levels, DIR.level, k => dirOpen(stop.id, { start: DIR.start, level: k }));
+    const min = Math.max(1, Math.round(r.lengthFt / 260));
+    document.getElementById('dSum').textContent = `About ${feet(r.lengthFt)} · ${min} min walk`;
+    const ol = document.getElementById('dSteps'); ol.innerHTML = '';
+    r.steps.forEach((st, i) => { const li = document.createElement('li'); li.tabIndex = 0; if (st.end) li.className = 'end';
+      const d = Math.round(st.ft / 10) * 10;
+      li.innerHTML = `<span class="di">${dIcon(st.icon)}</span><span class="dx">${esc(st.text)}${d >= 20 ? `<small>About ${feet(d)}</small>` : ''}</span>`;
+      const go = () => { if (!PLAYER || PLAYER.t !== r) startPreview(r); PLAYER.playing = false; previewSeek(r.len ? Math.min(1, (st.end ? r.len : st.s0 + 0.001) / r.len) : 0); };
+      li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      ol.appendChild(li); });
+    document.getElementById('dNote').textContent = (r.keys.some(k => DIRS.segments[k].approx) ? 'The upper-floor hall is not drawn on the map, so that part of the line is approximate. ' : '') +
+      'Distances and times are estimates from the campus model. Follow posted signs on site.';
+  }
+  function dirOpen(id, opts = {}){
+    id = dirDest(id); if (!id) return false;
+    const start = opts.start ? dirStartKey(opts.start) : (DIR ? DIR.start : 'lot');
+    const level = dirLevelKey(opts.level || (DIR && !opts.start ? DIR.level : ''), start);
+    if (PLAYER) stopPreview(true);
+    if (TRAILMODE) setTrails(false, { keepCamera: true });
+    closePanel(); dirErase();
+    const route = dirRoute(id, start, level);
+    const inLen = route.zones.length ? route.len - (route.zones.find(z => z.zone > 0) || { s: route.len }).s : 0, outLen = route.len - inLen;
+    route.vOut = Math.max(1.5, outLen / 14); route.vIn = Math.max(0.5, inLen / 34);
+    DIR = { dest: stopById(id), start, level, hasLevel: route.hasLevel, route, step: -1, meshes: null };
+    stage.classList.add('dirs'); layersEl.classList.remove('open');
+    dirMarker('start', 'start', `<span class="pin">${start === 'lot' ? 'P' : 'Drop-off'}</span>`, dPos(route.path[0]));
+    dirMarker('end', 'end', `<span class="pin">${esc(DIR.dest.label || DIR.dest.title)}</span>`, DIR.dest.position.split(/\s+/).map((v, i) => (+v + (i === 1 ? 0.06 : 0)).toFixed(3) + 'm').join(' '));
+    dirMarker('you', 'you', '<span class="pin"></span>', dPos(route.path[0]));
+    dirCard(); dirDraw(); dFoldSet(!matchMedia('(max-width:720px)').matches || !opts.play);
+    if (opts.play) startPreview(route); else dirOverview();
+    updateURL();
+    if (EMBEDDED) parent.postMessage({ type: 'trpl:directions', to: id, from: start, via: route.hasLevel ? level : null, feet: route.lengthFt }, '*');
+    return true;
+  }
+  function dirClose(){
+    if (!DIR) return;
+    if (PLAYER && PLAYER.t.dir) stopPreview(true);
+    dirErase(); DIR = null; stage.classList.remove('dirs', 'dir-go', 'dir-end');
+    mv.querySelectorAll('[slot^="hotspot-dir-"]').forEach(n => n.remove());
+    mv.minCameraOrbit = INSIDE ? 'auto 6deg 3m' : `auto 6deg ${MIN_R}m`;
+    updateURL();
+    if (EMBEDDED) parent.postMessage({ type: 'trpl:directions', to: null }, '*');
+  }
+  function dirsStart(){
+    if (!modelReady || !interiorReady || !dirsReady || dirsStarted) return;
+    dirsStarted = true; dirBtn.hidden = false;
+    const sel = document.getElementById('dDest'); sel.innerHTML = '';
+    [['Spaces', s => s.kind === 'space'], ['Galleries', s => s.kind !== 'space']].forEach(([lab, f]) => {
+      const og = document.createElement('optgroup'); og.label = lab;
+      STOPS.filter(s => f(s) && DIRS.destinations[s.id]).forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = (s.label ? s.label + '. ' : '') + s.title; og.appendChild(o); });
+      sel.appendChild(og); });
+    sel.onchange = () => dirOpen(sel.value, { start: DIR ? DIR.start : 'lot', level: DIR ? DIR.level : '' });
+    const to = params.get('to') || params.get('directions');
+    if (to && dirDest(to)) setTimeout(() => dirOpen(to, { start: params.get('from'), level: params.get('via'), play: params.has('play') }), 500);
+  }
+  mv.addEventListener('load', () => setTimeout(dirsStart, 320));
+  fetch('directions.json', { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { DIRS = d; dirsReady = true; dirsStart(); })
+    .catch(() => {});
 
   // ---------- Coordinate picker (authoring: add ?edit to the URL) ----------
   const picker = document.getElementById('picker');
@@ -1254,13 +1630,48 @@
 
   // ---------- Embed dialog ----------
   const embedModal = document.getElementById('embedModal');
+  // The embed builder: either the current view, or directions to one space with its options.
+  const eKind = document.getElementById('eKind'), eDest = document.getElementById('eDest'), eFrom = document.getElementById('eFrom'),
+        eVia = document.getElementById('eVia'), ePlay = document.getElementById('ePlay'), eHeight = document.getElementById('eHeight'),
+        ePath = document.getElementById('ePath'), ePlayT = document.getElementById('ePlayT');
+  let eMode = 'view';
+  function embedCode(){
+    const kind = (eMode === 'dir' && DIRS) ? 'dir' : (eMode === 'trail' && (TRAILS.length || WALKS.length)) ? 'trail' : 'view';
+    const h = eHeight.value, base = location.origin + location.pathname;
+    document.getElementById('eDir').hidden = kind !== 'dir'; document.getElementById('eTrail').hidden = kind !== 'trail'; document.getElementById('eHelpView').hidden = kind !== 'view';
+    eKind.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === kind)));
+    let attrs, link;
+    if (kind === 'dir') {
+      const id = eDest.value, lv = typeof DIRS.destinations[id].seg === 'object';
+      document.querySelectorAll('.embed-card .evia').forEach(n => { n.hidden = !lv; });
+      attrs = ` data-directions="${id}"` + (eFrom.value !== 'lot' ? ` data-from="${eFrom.value}"` : '') + (lv && eVia.value !== 'stairs' ? ` data-via="${eVia.value}"` : '') + (ePlay.checked ? ' data-play' : '');
+      link = dirLink(id, eFrom.value, eVia.value, ePlay.checked);
+    } else if (kind === 'trail') {
+      const [k, id] = ePath.value.split(':'), play = ePlayT.checked;
+      attrs = ` data-${k}="${id}"` + (play ? ' data-play' : '');
+      link = base + (k === 'walk' ? `?walk=${id}` + (play ? '' : '&still') : `?trail=${id}` + (play ? '&play' : ''));
+    } else {
+      const q = new URLSearchParams(location.search), v = q.get('v') || ''; ['to', 'from', 'via', 'play'].forEach(k => q.delete(k));
+      attrs = ` data-view="${v}"`; link = base + '?' + q.toString();
+    }
+    document.getElementById('embedJs').value = `<script src="${location.origin}/embed.js"${attrs} data-height="${h}"><\/script>`;
+    document.getElementById('embedLink').value = link;
+  }
   function openEmbed(){
     updateURL();                                   // sync the URL to the current view first
-    const v = new URLSearchParams(location.search).get('v') || '';
-    document.getElementById('embedJs').value =
-      `<script src="${location.origin}/embed.js" data-view="${v}" data-height="600"><\/script>`;
-    embedModal.classList.add('open');
+    eKind.querySelector('[data-k="dir"]').hidden = !DIRS;
+    if (DIRS && !eDest.options.length) eDest.innerHTML = document.getElementById('dDest').innerHTML;
+    eKind.querySelector('[data-k="trail"]').hidden = !(TRAILS.length || WALKS.length);
+    if (!ePath.options.length) ePath.innerHTML = `<optgroup label="Walks at the Library">${WALKS.map(w => `<option value="walk:${esc(w.id)}">${esc(w.title)}</option>`).join('')}</optgroup>` +
+      `<optgroup label="Trails">${TRAILS.map(t => `<option value="trail:${esc(t.id)}">${esc(t.id)} · ${esc(t.type)}${t.phase === 2 ? ' (Phase 2)' : ''}</option>`).join('')}</optgroup>`;
+    if (DIR) { eMode = 'dir'; eDest.value = DIR.dest.id; eFrom.value = DIR.start; eVia.value = DIR.level; }
+    else if (currentPOI && currentPOI._trail) { eMode = 'trail'; ePath.value = 'trail:' + currentPOI._trail.id; }
+    else { eMode = 'view'; if (currentPOI && currentPOI._inside && dirDest(currentPOI.id)) eDest.value = currentPOI.id; }
+    embedCode(); embedModal.classList.add('open');
   }
+  eKind.querySelectorAll('button').forEach(b => { b.onclick = () => { eMode = b.dataset.k; embedCode(); }; });
+  eFrom.onchange = () => { if (eFrom.value === 'drop') eVia.value = 'elevator'; embedCode(); };
+  [eDest, eVia, ePlay, eHeight, ePath, ePlayT].forEach(n => { n.onchange = embedCode; });
   document.getElementById('embedBtn').onclick = openEmbed;
   document.getElementById('embedClose').onclick = () => embedModal.classList.remove('open');
   embedModal.addEventListener('click', (e) => { if (e.target === embedModal) embedModal.classList.remove('open'); });
