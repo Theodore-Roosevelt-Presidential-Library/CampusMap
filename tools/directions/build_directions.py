@@ -107,7 +107,7 @@ SEGS = {
   'chall2': dict(zone=1, frm='chall-b', pts=[C2, ('i', -25.66, -74.5), ('i', -25.82, -74.38)]),
   'sclass': dict(zone=1, frm='chall2', pts=[('i', -25.82, -74.38), ('i', -25.89, -74.36), ('i', -25.96, -74.433), ('i', -26.1, -74.58)]),
   # Upper floor (sheet A202): East Stair A opens off the hall; Elevator EL-1 is across the lobby.
-  'stairs': dict(zone=1, frm='chall', icon='stairs', step='Take the stairs, the first door on your right. They turn left partway up to the upper floor.', pts=[C1, ('i', -25.20, -75.23), ST0]),
+  'stairs': dict(zone=1, frm='chall', icon='stairs', step='Take the stairs: the door is at the corner where the hall begins, on your right. They turn left partway up to the upper floor.', pts=[C1, ('i', -25.19, -75.10), ('i', -25.245, -75.17), ('i', -25.20, -75.25), ST0]),
   'stairs-up': dict(zone=2, frm='stairs', pts=[ST0 + (Y_L1,), ('i', -25.40, -75.70, Y_L1 + 0.34), ST1 + (Y_L2,)]),
   'recep-s': dict(zone=2, frm='stairs-up', approx=True, pts=[ST1, ('i', -25.45, -75.98), ('i', -25.05, -75.95)]),
   'board-s': dict(zone=2, frm='stairs-up', approx=True, icon='straight', step='At the top, turn left and follow the aisle past the open office to the Executive Board Room.',
@@ -223,7 +223,7 @@ DOORS = [
   dict(id='elevator-upper', at=(-24.43, -76.065), dir=(0.45, 0.89), ft=4, level=2),
   dict(id='board-room-door', at=(-26.42, -74.79), dir=(-0.65, 0.76), ft=6, level=2),
   dict(id='exhibit-event-gallery', at=(-27.0, -78.6), dir=(-0.55, -0.83), ft=8, level=1),
-  dict(id='east-stair', at=(-25.215, -75.20), dir=(0.68, -0.73), ft=4, level=1),
+  dict(id='east-stair', at=(-25.24, -75.165), dir=(-0.5, -0.86), ft=4, level=1),
   dict(id='auditorium-west', at=(-24.553, -76.478), dir=(0.781, -0.625), ft=6, level=1, y=AUD_TOP),
   dict(id='auditorium-west-2', at=(-24.377, -76.419), dir=(0.625, 0.781), ft=6, level=1, y=AUD_TOP),
   dict(id='auditorium-south', at=(-23.92, -75.687), dir=(0.781, -0.625), ft=6, level=1, y=AUD_TOP),

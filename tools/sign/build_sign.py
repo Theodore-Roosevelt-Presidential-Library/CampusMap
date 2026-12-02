@@ -18,7 +18,7 @@ FONTS = 'https://brand.labs.trlibrary.com/assets/fonts/web/'           # the Lib
 LINES = [('THEODORE ROOSEVELT PRESIDENTIAL LIBRARY', 0.135, 0.0, 0xe6c18a, 'DharmaGothicE-ExBold', 0.22),      # text, cap height (model units), drop below the first line, colour, font, letter spacing
          ('HAROLD HAMM FAMILY CAMPUS', 0.075, 0.17, 0x3b3029, 'DharmaGothicE-Bold', 0.26)]
 import tempfile, urllib.request
-Y_MID = 1.80; PROUD = 0.035; CENTRE_Z = -67.3        # height of the first line; how far letters stand off; where the text is centred
+Y_MID = 1.70; PROUD = 0.035; CENTRE_Z = -66.45; SHIFT = 0.55   # height of the first line; stand-off; where the text is centred; SHIFT slides it back along the wall so it ends at the nose
 
 s = trimesh.load(os.path.join(HERE, '..', '..', 'TRPL_campus_web.glb'))
 T, g = s.graph['retaining wall']; v = trimesh.transformations.transform_points(s.geometry[g].vertices, T)
@@ -36,7 +36,7 @@ def at(u):
     p = P[i] + (P[i + 1] - P[i]) * t; d = (P[i + 1] - P[i]) / seg[i]; n = np.array([-d[1], d[0]])
     if n[0] < 0: n = -n                                                # outward is east
     return p, n
-u_mid = A[np.argmin(abs(P[:, 1] - CENTRE_Z))]
+u_mid = A[np.argmin(abs(P[:, 1] - CENTRE_Z))] - SHIFT
 
 def font(name):
     from fontTools.ttLib import TTFont

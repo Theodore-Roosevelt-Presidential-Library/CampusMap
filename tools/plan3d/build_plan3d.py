@@ -99,7 +99,7 @@ prism('mass', blocks.difference(AUD), Y1, Y1 + H)
 # East Stair A, the stair to the upper floor: steps between walls, entered from the classroom hall. Storage stays a plain block.
 M1 = Polygon([(-25.90, -75.62), (-25.61, -75.99), (-24.98, -75.42), (-25.30, -75.12)])
 SA0, SA1, SA2 = (-25.20, -75.23), (-25.09, -75.35), (-25.40, -75.70)          # an L: in from the hall door, then left and up along the lobby wall
-strip = LineString([SA0, SA1, SA2]).buffer(0.07, cap_style=2, join_style=2).intersection(M1)
+strip = LineString([(-25.265, -75.135), SA0, SA1, SA2]).buffer(0.07, cap_style=2, join_style=2).intersection(M1)
 prism('mass', M1.difference(strip.buffer(0.012)), Y1, Y1 + H)
 steps('step', SA0, SA1, 0.065, 0.06, n=3); prism('step', Point(SA1).buffer(0.07, 1), Y1, Y1 + 0.06)
 steps('step', SA1, SA2, 0.065, H - 0.06, n=9, base=0.06)
@@ -109,18 +109,47 @@ wall('slat', CF0, CF1, gaps=[(0.12, 0.30), (0.42, 0.60), (0.70, 0.88)], w=0.016,
 wall('slat', CF0, CF1, w=0.016, y1=Y1 + 0.08)
 # Public restrooms and the coat check, off the classroom hall: rooms with partitions and door gaps, no fixtures
 RA, RB, RC, RD, RE = (-24.99, -75.11), (-24.88, -75.28), (-24.12, -74.62), (-24.45, -73.95), (-25.72, -74.28)
-_hd = np.array([RE[0] - RA[0], RE[1] - RA[1]]); HL = float(np.hypot(*_hd)); _hd /= HL; _hp = np.array([0.75, 0.66])               # along the hall; into the block
-rp = lambda t, d: tuple(np.array(RA) + _hd * HL * t + _hp * d)
-_cn = np.array([-0.656, 0.755]) * 0.17
-_rb, _rc = np.array(RB), np.array(RC)                                                                                              # coat check: an open counter in a dark recess (from the lobby photograph)
+def restroom(O, u, v, s0, s1, d1, stalls=None, urinals=None, sinks=None, door=None, far_gap=()):
+    """One restroom against a plumbing wall (the line through O along u). d1 is its depth on the v side (negative for the other side).
+    Stalls and urinals stand against the plumbing wall; the sink counter is placed at its own depth; door = gap in the s0 end wall."""
+    O = np.array(O, float); u = np.array(u, float); v = np.array(v, float); sg = 1 if d1 > 0 else -1
+    pt = lambda a, d: tuple(O + u * a + v * d)
+    wall('partition', pt(s0, d1), pt(s1, d1), gaps=far_gap); wall('partition', pt(s1, 0), pt(s1, d1))
+    wall('partition', pt(s0, 0), pt(s0, d1), gaps=[door] if door else ())
+    if stalls:
+        a, b, n = stalls; w = (b - a) / n
+        for q in range(n + 1): wall('partition', pt(a + q * w, 0), pt(a + q * w, sg * 0.15), w=0.004, y1=Y1 + H * 0.6)
+        for q in range(n):
+            wall('partition', pt(a + q * w, sg * 0.15), pt(a + (q + 0.45) * w, sg * 0.15), w=0.004, y1=Y1 + H * 0.6)
+            box('white', pt(a + (q + 0.5) * w, sg * 0.045), v, 0.02, 0.013, Y1, Y1 + 0.02)
+    if urinals:
+        a, b, n = urinals
+        for q in range(n): box('white', pt(a + (q + 0.5) * (b - a) / n, sg * 0.022), v, 0.009, 0.009, Y1 + 0.015, Y1 + 0.05)
+    if sinks:
+        a, b, d = sinks; box('white', pt((a + b) / 2, d), u, (b - a) / 2, 0.02, Y1 + 0.026, Y1 + 0.034); box('partition', pt((a + b) / 2, d), u, (b - a) / 2 - 0.006, 0.014, Y1, Y1 + 0.026)
+    return pt
+# Public restrooms off the classroom hall (sheet A201): Women and Men back to back on one plumbing wall, an all-gender room and a
+# family room either side of the short corridor that leads in.
+_ru, _rv = np.array([0.755, 0.656]), np.array([-0.656, 0.755]); RO = (-24.85, -74.50)
+wall('partition', tuple(np.array(RO) + _ru * -0.02), tuple(np.array(RO) + _ru * 0.72))
+restroom(RO, _ru, _rv, -0.02, 0.72, -0.26, stalls=(0.08, 0.62, 6), sinks=(0.24, 0.56, -0.232), door=(0.25, 0.6))      # Women
+restroom(RO, _ru, _rv, -0.02, 0.62, 0.31, stalls=(0.26, 0.56, 3), urinals=(0.03, 0.18, 3), sinks=(0.08, 0.34, 0.282), door=(0.3, 0.62))   # Men
+def small_room(s0, s1, d0, d1, door_side):
+    O = np.array(RO); pt = lambda a, d: tuple(O + _ru * a + _rv * d)
+    wall('partition', pt(s0, d0), pt(s1, d0), gaps=[(0.3, 0.7)] if door_side == 'd0' else ()); wall('partition', pt(s0, d1), pt(s1, d1), gaps=[(0.3, 0.7)] if door_side == 'd1' else ())
+    wall('partition', pt(s0, d0), pt(s0, d1)); wall('partition', pt(s1, d0), pt(s1, d1))
+    far = d1 if door_side == 'd0' else d0; inn = -0.045 if door_side == 'd0' else 0.045
+    box('white', pt(s0 + 0.06, far + inn), _rv, 0.02, 0.013, Y1, Y1 + 0.02); box('white', pt(s1 - 0.06, far + inn * 0.6), _ru, 0.022, 0.016, Y1 + 0.02, Y1 + 0.034)
+small_room(-0.45, -0.22, -0.38, -0.15, 'd1')                                                                         # all-gender
+small_room(-0.42, -0.18, 0.14, 0.40, 'd0')                                                                           # family
+wall('partition', RC, RD); wall('partition', RD, RE)
+# Coat check (sheet A201): an open counter at the hall end of the wall, the closet behind a solid dark wall beyond it.
+_rb, _rc = np.array(RB), np.array(RC); _cn = np.array([-0.656, 0.755]) * 0.17
 cc = lambda t, d=0.0: tuple(_rb + (_rc - _rb) * t + _cn * d)
-prism('mass', Polygon([cc(0.62), cc(1.0), cc(1.0, 1), cc(0.62, 1)]), Y1, Y1 + H)
-wall('char', cc(0.0), cc(0.14)); wall('char', cc(0.14), cc(0.14, 0.8)); wall('char', cc(0.14, 0.8), cc(0.62, 0.8)); wall('char', cc(0.62, 0.8), cc(0.62))
-wall('slat', cc(0.16, 0.12), cc(0.60, 0.12), w=0.02, y1=Y1 + 0.035)
-wall('partition', rp(0.0, 0), rp(1.0, 0), gaps=[(0.25, 0.40)])                                                                     # hall side, open at the restroom corridor
-wall('partition', rp(0.22, 0), rp(0.22, 0.30), gaps=[(0.35, 0.65)]); wall('partition', rp(0.43, 0), rp(0.43, 0.30), gaps=[(0.35, 0.65)])   # all-gender and family rooms either side
-wall('partition', rp(-0.02, 0.30), rp(1.0, 0.30), gaps=[(0.20, 0.28), (0.38, 0.46)])                                               # doors to the women's and men's rooms
-wall('partition', rp(0.32, 0.30), rp(0.32, 0.78)); wall('partition', RC, RD); wall('partition', RD, RE)
+prism('mass', Polygon([cc(0.38, 0.06), cc(1.0, 0.06), cc(1.0, 1), cc(0.38, 1)]), Y1, Y1 + H)
+wall('slat', cc(0.03), cc(0.36), w=0.018, y1=Y1 + 0.035); wall('table', cc(0.04, 0.72), cc(0.36, 0.72), w=0.012, y1=Y1 + 0.1)
+wall('partition', cc(0.0), cc(0.0, 0.9), gaps=[(0.3, 0.8)]); wall('partition', cc(0.38), cc(0.38, 0.9))
+wall('char', cc(0.38), cc(1.0), w=0.012)
 
 # Auditorium: wood-block stage against the window wall, a flat front aisle, then curved tiers of seats rising to the back.
 R_STAGE, R_FRONT, STEP = 0.68, 0.92, 0.145
@@ -161,12 +190,10 @@ wall('partition', (-25.78, -74.60), (-26.50, -73.93), gaps=[(0.16, 0.34)])      
 FD = (0.616, -0.788); FN = np.array([0.788, 0.616])
 for c0, hl in (((-25.93, -75.22), 0.22), ((-26.28, -74.72), 0.17)):
     for o in (-0.15, 0.0, 0.15): table(np.array(c0) + FN * o, FD, hl, stools=5, mat='table', seat='chair')
-# The fireplace at the far end of the lobby: a dark hearth wall with a long curved bench
-_fn = np.array([0.656, -0.755])                                                                                                     # the hearth is on the dark wall to the left of the coat check
-FP0 = np.array(RC); FP1 = FP0 + _fn * 0.34
-wall('char', tuple(FP0), tuple(FP1), w=0.03)
-prism('fire', Point(*(FP0 + _fn * 0.17 + np.array([-0.755, -0.656]) * 0.03)).buffer(0.03, 8), Y1 + 0.01, Y1 + 0.05)
-prism('char', LineString([tuple(FP0 + _fn * 0.05 + np.array([-0.755, -0.656]) * 0.16), tuple(FP0 + _fn * 0.29 + np.array([-0.755, -0.656]) * 0.16)]).buffer(0.03, cap_style=2), Y1, Y1 + 0.016)
+# The fireplace is in the angled corner at the far end of that dark wall, with a long stone hearth bench curving round to it.
+wall('char', RC, (-23.88, -74.86), w=0.03)
+prism('fire', Point(-24.02, -74.775).buffer(0.024, 8), Y1 + 0.012, Y1 + 0.05)
+prism('step', LineString([cc(0.58, -0.24), cc(0.9, -0.24), (-24.10, -74.76), (-23.98, -74.86)]).buffer(0.035, cap_style=2, join_style=1), Y1, Y1 + 0.016)
 # Cut the older mesh a little past the Breezeway face (it has stray blocks there) but only just past the other sides.
 PUSH = Polygon([FACE0, FACE1, (FACE1[0] - 0.158, FACE1[1] - 0.123), (FACE0[0] - 0.158, FACE0[1] - 0.123)])
 # The north corner beside the Auditorium is glass with a door (the model draws it as a solid wall).
@@ -230,6 +257,12 @@ prism('table', LK.buffer(0.03, cap_style=2, join_style=1), Y1, Y1 + H)
 _in = max((LK.offset_curve(0.055), LK.offset_curve(-0.055)), key=lambda g: -g.distance(Point(-28.6, -76.65)))
 prism('table', _in.buffer(0.025, cap_style=2, join_style=1), Y1, Y1 + 0.016)
 earth_wall([(-28.50, -77.22), (-28.64, -77.22)])
+region()
+
+# ================= West Wing restrooms, beside the lockers (sheet A201) =================
+_wu, _wv = np.array([0.743, 0.669]), np.array([-0.669, 0.743]); WO = (-29.65, -77.28)
+restroom(WO, _wu, _wv, -0.05, 0.85, -0.27, stalls=(0.06, 0.60, 6), sinks=(0.64, 0.82, -0.24), door=None, far_gap=[(0.86, 0.97)])   # Women
+restroom(WO, _wu, _wv, -0.05, 0.85, 0.27, stalls=(0.0, 0.27, 3), urinals=(0.34, 0.50, 3), sinks=(0.60, 0.80, 0.24), door=None, far_gap=[(0.86, 0.97)])   # Men
 region()
 
 # ================= Salt+Scoria =================

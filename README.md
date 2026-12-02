@@ -137,6 +137,7 @@ These sit on the model's simplified facades, so they show where the features are
 - Temporary Exhibition gallery: pine floor and white wall liners inside the older walls (no cut).
 - Elevator: the car door is on its south side, in a vestibule shared with the platform lift (sheet A201).
 - Arrival wall lettering uses the brand display face, fetched from brand.labs.trlibrary.com at build time; font files are not stored in this repo.
+- Restrooms (sheet A201): stalls, fixtures and sink counters in the East Wing and West Wing public restrooms, drawn by `restroom()` against each shared plumbing wall.
 - Added glass. `plan3d.json` can also list `glass` lines where the model has a solid wall but the building has windows (the north corner beside the Auditorium). The viewer drops the wall there and draws panes and posts.
 - Glass over screens. The model draws the timber screens in front of the glass as solid walls. In the Inside view, a wall face that lies along a pane of glass is dropped so the glass shows.
 - Entrances. Each vestibule is listed in `directions.json` with the four corners read from sheet A201 (`outer` and `inner` faces). Each face has two pairs of doors; routes use the right-hand pair going in.
