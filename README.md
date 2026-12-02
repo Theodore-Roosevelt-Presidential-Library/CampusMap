@@ -125,7 +125,10 @@ These sit on the model's simplified facades, so they show where the features are
 **Known approximations:**
 - The route to the Auditorium ends in the East Wing Lobby; the exhibit map does not show which doors lead into the hall.
 - The upper-floor hall between the reception and the Executive Board Room is private space on the map, so that stretch of the line is drawn straight across it.
-- Distances use the building scale (1 unit = 33.3 ft); walking time assumes about 3 mph.
+- Distances use the building scale (1 unit = 34.7 ft); walking time assumes about 3 mph.
+- Registration. The construction drawings (sheets A201 and A202 of the conformed set) were fitted to the model's own walls and glass: 34.727 ft per unit, turned 41.9 degrees. The interior meshes had been placed about 6% too large and 2.9 degrees off; `interior.json` carries the correction as `fix` (a, b, tx, tz). The stop positions already include it, and the viewer applies it to `INT_L1`, `INT_L2` and `INT_ROUTE` when the model loads.
+- Inside view. The outer walls and glass are cut from the model's shell. Glass is drawn clear between dark timber posts, interior walls in a rammed-earth tone and floors as pale concrete, taken from photographs of the finished building. Back-of-house rooms stay masked, as on the published exhibit map; nothing from the drawings is shown beyond public doors.
+- Entrances. Each vestibule is listed in `directions.json` with the four corners read from sheet A201 (`outer` and `inner` faces). Each face has two pairs of doors; routes use the right-hand pair going in.
 - The exhibit map and the building shell disagree by roughly 15 to 20 ft around the Breezeway (the exhibit map draws the wings apart). The West Wing vestibule sits on the model's glass wall; the East Wing vestibule follows the exhibit map, and shell pieces that would cut through East Wing rooms are left out. Re-registering the East Wing rooms from sheet A201 would fix this at the source.
 - Routes have not been walked on site. Confirm doors and accessible paths with visitor services before promoting a route.
 

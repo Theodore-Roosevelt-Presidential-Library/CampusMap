@@ -5,17 +5,18 @@ Run from this folder:  python3 build_directions.py
 Reads  ../../interior.json, ../../heightfield.json, ../interior/web2ft.json, ../interior/route_cm.json
 Writes ../../directions.json
 
-Coordinates. Outdoor waypoints are typed in model units (x, z), read off the campus model's path meshes.
-Indoor waypoints are typed in pixels of the published exhibit map (trlibrary.com/visit/maps, 1767 px wide),
-the same frame tools/interior uses, and converted with web2ft.json and the feet-to-model transform in
-tools/interior/common.py. To move a door or a hallway, edit the waypoints in SEGS and re-run.
+Coordinates. Everything is typed in model units (x east, z south). Outdoor waypoints ('m') are read off the campus
+model's path meshes and take their height from the terrain. Indoor waypoints ('i') are read off the construction
+drawings (sheets A201 and A202 of the conformed set) once those were fitted to the model's shell; they sit on the
+floor of their level. The gallery route still comes from the published exhibit map ('w' pixels, via web2ft.json),
+moved onto the same frame by FIX. To move a door or a hallway, edit the waypoints in SEGS and re-run.
 """
 import json, math, os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
-FT_PER_UNIT = 33.3333          # building scale from the BIM registration (tools/interior/common.py)
+FT_PER_UNIT = 34.727           # building scale: sheet A201 fitted to the model's shell
 Y_L1, Y_L2 = 1.179, 1.659      # floor heights used by interior.json
 
 # ---- published exhibit map (px) -> model (x, z) ----
@@ -24,9 +25,14 @@ A = np.array([[25.720819446257327, 21.20260734259213], [-21.20260734259213, 25.7
 T = np.array([2609.6351988962733, 1344.5456666231719])
 Ai = np.linalg.inv(A); M = np.vstack([W[0], W[1]]).T; D = np.diag([1, -1])
 B = Ai @ D @ M; OFF = Ai @ (D @ W[2] - T)
+# The exhibit-map registration above was built on a frame about 6% too large and 2.9 degrees off. FIX (a, b, tx, tz) is the similarity
+# that moves that old frame onto sheet A201 as fitted to the model's shell (A100 enclosure workline against the wall and glass meshes).
+# interior.json carries the same numbers and the viewer applies them to the interior meshes.
+FIX = [0.94275, 0.048045, -5.1089, -2.9672]
+def fix(x, z): return (FIX[0] * x - FIX[1] * z + FIX[2], FIX[1] * x + FIX[0] * z + FIX[3])
 def web(u, v):
     p = B @ np.array([u, v], float) + OFF
-    return (float(p[0]), float(p[1]))
+    return fix(float(p[0]), float(p[1]))
 
 HF = json.load(open(os.path.join(ROOT, 'heightfield.json')))
 def h_at(x, z):
@@ -40,9 +46,27 @@ def h_at(x, z):
 # 'step' starts a new line in the written directions; segments without one continue the previous step.
 # pts: ('m', x, z) model units, ('w', u, v) exhibit-map pixels; an optional 4th value overrides the height.
 J = ('m', -23.0, -68.1)                 # where the lot path and the drop-off loop meet the walk to the Library
-MOUTH = ('m', -27.75, -74.9, 1.2)              # south end of the Breezeway
-FORK = ('m', -27.15, -75.42, 1.2)       # in the Breezeway, before the two entrances
-W_IN, E_IN = ('w', 1012, 706), ('w', 1280, 580)
+MOUTH = ('m', -27.75, -74.9, 1.2)       # south end of the Breezeway
+FORK = ('m', -26.9, -75.82, 1.2)        # in the Breezeway, before the two entrances
+# The two entrance vestibules, corners read off sheet A201: outer face (on the Breezeway) and inner face (into the wing), each a to b.
+# Each face has two pairs of doors; the route uses the right-hand pair going in.
+VEST = {
+  'west-entrance': dict(outer=[(-27.31, -76.20), (-26.93, -76.44)], inner=[(-27.54, -76.56), (-27.17, -76.79)], side=0.75, label='West Wing entrance'),
+  'east-entrance': dict(outer=[(-25.73, -76.23), (-25.48, -76.53)], inner=[(-25.39, -75.93), (-25.13, -76.22)], side=0.25, label='East Wing entrance'),
+}
+def through(v, lead=0.24, tail=0.22):
+    """Waypoints through a vestibule: a point outside, the middle of the door pair on each face, a point inside."""
+    (oa, ob), (ia, ib), t = v['outer'], v['inner'], v['side']
+    o = (oa[0] + (ob[0] - oa[0]) * t, oa[1] + (ob[1] - oa[1]) * t); i = (ia[0] + (ib[0] - ia[0]) * t, ia[1] + (ib[1] - ia[1]) * t)
+    dx, dz = i[0] - o[0], i[1] - o[1]; L = math.hypot(dx, dz); dx /= L; dz /= L
+    return [('i', o[0] - dx * lead, o[1] - dz * lead), ('i', *o), ('i', *i), ('i', i[0] + dx * tail, i[1] + dz * tail)]
+WV, EV = through(VEST['west-entrance']), through(VEST['east-entrance'])
+W_IN, E_IN = WV[-1], EV[-1]
+S1, S2, S3, S4 = ('i', -27.05, -77.22), ('i', -26.75, -77.6), ('i', -26.5, -77.95), ('i', -26.4, -78.15)      # down the Main Lobby
+H1, H2 = ('i', -27.9, -77.08), ('i', -28.35, -77.42)                                                             # Exhibit Entry hall
+C1, C2 = ('i', -25.12, -75.22), ('i', -25.6, -74.66)                                                              # Corridor E193, past the classrooms
+ST0, ST1 = ('i', -25.24, -75.27), ('i', -25.56, -75.8)                                                           # East Stair A, bottom and top
+EL0, EL1 = ('i', -24.68, -76.07), ('i', -24.56, -76.14)                                                          # Elevator EL-1, door and car
 SEGS = {
   'lot': dict(zone=0, icon='parking', step='Start in the main parking lot and take the path at the corner nearest the Library, by the bike rack.',
       pts=[('m', -20.6, -53.6), ('m', -21.6, -55.2), ('m', -23.0, -56.2), ('m', -24.35, -56.9), ('m', -24.7, -58.0), ('m', -25.05, -59.0),
@@ -55,46 +79,44 @@ SEGS = {
   'walk': dict(zone=0, frm={'lot': 'lot2', 'drop': 'drop'}, icon='walk', step='Follow the walk up to the Library, with the Rock Garden on your right.',
       pts=[J, ('m', -24.2, -69.25), ('m', -25.5, -70.45), ('m', -26.7, -71.6), ('m', -27.45, -72.5), MOUTH]),
   'bz': dict(zone=1, frm='walk', icon='walk', step='Walk into the Breezeway, the open-air passage between the two wings.',
-      pts=[MOUTH, FORK]),
-  # West Wing
-  'w-door': dict(zone=1, frm='bz', icon='door', step='Go in at the West Wing entrance, on your left.',
-      pts=[FORK, ('m', -27.02, -75.89, Y_L1), ('m', -27.10, -75.99, Y_L1), ('m', -27.36, -76.30, Y_L1), ('m', -27.55, -76.53, Y_L1), W_IN]),
-  'lobby-a': dict(zone=1, frm='w-door', icon='right', step='Turn right into the Main Lobby.',
-      pts=[W_IN, ('w', 1000, 680), ('w', 1000, 640), ('w', 1005, 575)]),
-  'lobby-b': dict(zone=1, frm='lobby-a', pts=[('w', 1005, 575), ('w', 1010, 495)]),
-  'lobby-c': dict(zone=1, frm='lobby-b', pts=[('w', 1010, 495), ('w', 1010, 448)]),
-  'eeg': dict(zone=1, frm='lobby-b', pts=[('w', 1010, 495), ('w', 905, 495), ('w', 835, 480)]),
-  'store': dict(zone=1, frm='lobby-c', pts=[('w', 1010, 448), ('w', 1018, 380), ('w', 1028, 320), ('w', 1032, 290)]),
-  'hall': dict(zone=1, frm='w-door', icon='straight', step='Go straight ahead from the doors, along the hall.',
-      pts=[W_IN, ('w', 960, 722), ('w', 861, 727)]),
-  'orient': dict(zone=1, frm='hall', pts=[('w', 861, 727), ('w', 823, 727)]),
-  'lockers': dict(zone=1, frm='hall', icon='left', step='Take the opening on your left.',
-      pts=[('w', 861, 727), ('w', 861, 768), ('w', 905, 790)]),
-  'salt': dict(zone=1, frm='w-door', icon='left', step='Turn left inside the doors and follow the hall.',
-      pts=[W_IN, ('w', 1008, 750), ('w', 1000, 807), ('w', 987, 873), ('w', 960, 915), ('w', 935, 925)]),
+      pts=[MOUTH, ('m', -27.3, -75.42, 1.2), FORK]),
+  # West Wing (rooms and doors from sheet A201)
+  'w-door': dict(zone=1, frm='bz', icon='door', step='Go in at the West Wing entrance, on your left, through both sets of doors.',
+      pts=[FORK] + WV),
+  'lobby-a': dict(zone=1, frm='w-door', icon='right', step='Turn right into the Main Lobby.', pts=[W_IN, S1, S2]),
+  'lobby-b': dict(zone=1, frm='lobby-a', pts=[S2, S3]),
+  'lobby-c': dict(zone=1, frm='lobby-b', pts=[S3, S4]),
+  'eeg': dict(zone=1, frm='lobby-b', pts=[S3, ('i', -26.8, -78.3), ('i', -27.0, -78.6), ('i', -27.35, -78.88)]),
+  'store': dict(zone=1, frm='lobby-c', pts=[S4, ('i', -25.9, -78.9), ('i', -25.55, -79.25)]),
+  'hall': dict(zone=1, frm='w-door', icon='left', step='Turn left inside the doors and follow the hall toward the galleries.', pts=[W_IN, H1, H2]),
+  'orient': dict(zone=1, frm='hall', pts=[H2, ('i', -28.75, -77.72)]),
+  'lockers': dict(zone=1, frm='hall', icon='left', step='Take the opening on your left.', pts=[H2, ('i', -28.62, -77.15), ('i', -28.45, -76.85)]),
+  'salt': dict(zone=1, frm='w-door', icon='left', step='Turn sharp left inside the doors and follow the windows.',
+      pts=[W_IN, ('i', -27.75, -76.62), ('i', -28.1, -76.3), ('i', -28.6, -76.0), ('i', -29.1, -75.9)]),
   # East Wing
-  'e-door': dict(zone=1, frm='bz', icon='door', step='Continue through the Breezeway to the East Wing entrance, on your right.',
-      pts=[FORK, ('w', 1160, 700), ('w', 1168, 610), ('w', 1195, 580), ('w', 1240, 578), E_IN]),
-  'elobby': dict(zone=1, frm='e-door', pts=[E_IN, ('w', 1337, 581)]),
-  'aud': dict(zone=1, frm='elobby', pts=[('w', 1337, 581), ('w', 1368, 566)]),
+  'e-door': dict(zone=1, frm='bz', icon='door', step='Continue through the Breezeway to the East Wing entrance, on your right, and go through both sets of doors.',
+      pts=[FORK, ('m', -26.45, -76.12, 1.2), ('m', -26.05, -76.42, Y_L1)] + EV),
+  'elobby': dict(zone=1, frm='e-door', pts=[E_IN, ('i', -24.98, -75.85)]),
+  'aud': dict(zone=1, frm='e-door', icon='left', step='Turn left in the lobby. The Auditorium doors are just ahead, beside the stairs.',
+      pts=[E_IN, ('i', -25.02, -76.1), ('i', -24.95, -76.33), ('i', -24.9, -76.5)]),
   'chall': dict(zone=1, frm='elobby', icon='right', step='Cross the lobby and turn right down the hall.',
-      pts=[('w', 1337, 581), ('w', 1358, 594), ('w', 1358, 640), ('w', 1358, 718)]),
-  'nclass': dict(zone=1, frm='chall', pts=[('w', 1358, 718), ('w', 1345, 722), ('w', 1318, 720)]),
-  'chall2': dict(zone=1, frm='chall', pts=[('w', 1358, 718), ('w', 1358, 792)]),
-  'sclass': dict(zone=1, frm='chall2', pts=[('w', 1358, 792), ('w', 1345, 796), ('w', 1318, 798)]),
-  # Upper floor. The stair position comes from the upper-floor marker in interior.json (sheet A202).
-  'stairs': dict(zone=1, frm='e-door', icon='stairs', step='Take the stairs just inside the doors, on your right, to the upper floor.',
-      pts=[E_IN, ('w', 1290, 604)]),
-  'stairs-up': dict(zone=2, frm='stairs', pts=[('w', 1290, 604, Y_L1), ('w', 1310, 634, Y_L2)]),
-  'recep-s': dict(zone=2, frm='stairs-up', pts=[('w', 1310, 634), ('w', 1312, 600), ('w', 1290, 570), ('w', 1283, 532)]),
+      pts=[('i', -24.98, -75.85), ('i', -24.97, -75.62), ('i', -24.98, -75.4), C1]),
+  'chall-b': dict(zone=1, frm='chall', pts=[C1, ('i', -25.45, -74.87), C2]),
+  'nclass': dict(zone=1, frm='chall-b', pts=[C2, ('i', -25.7, -74.76), ('i', -25.82, -74.9)]),
+  'chall2': dict(zone=1, frm='chall-b', pts=[C2, ('i', -25.66, -74.5), ('i', -25.82, -74.38)]),
+  'sclass': dict(zone=1, frm='chall2', pts=[('i', -25.82, -74.38), ('i', -25.97, -74.44), ('i', -26.15, -74.58)]),
+  # Upper floor (sheet A202): East Stair A opens off the hall; Elevator EL-1 is across the lobby.
+  'stairs': dict(zone=1, frm='chall', icon='stairs', step='Take the stairs, the first door on your right, to the upper floor.', pts=[C1, ST0]),
+  'stairs-up': dict(zone=2, frm='stairs', pts=[ST0 + (Y_L1,), ST1 + (Y_L2,)]),
+  'recep-s': dict(zone=2, frm='stairs-up', approx=True, pts=[ST1, ('i', -25.42, -76.05), ('i', -25.27, -76.4)]),
   'board-s': dict(zone=2, frm='stairs-up', approx=True, icon='straight', step='At the top, follow the hall to the Executive Board Room.',
-      pts=[('w', 1310, 634), ('w', 1312, 790), ('w', 1309, 837)]),
-  'elev': dict(zone=1, frm='e-door', icon='elevator', step='Take the elevator, on the left side of the lobby, to the upper floor.',
-      pts=[E_IN, ('w', 1318, 572), ('w', 1324, 545), ('w', 1325, 512)]),
-  'elev-up': dict(zone=2, frm='elev', pts=[('w', 1325, 512, Y_L1), ('w', 1356, 516, Y_L2), ('w', 1356, 548)]),
-  'recep-e': dict(zone=2, frm='elev-up', pts=[('w', 1356, 548), ('w', 1320, 545), ('w', 1283, 532)]),
+      pts=[ST1, ('i', -25.85, -75.58), ('i', -26.2, -75.2), ('i', -26.32, -74.97), ('i', -26.34, -74.83), ('i', -26.45, -74.68)]),
+  'elev': dict(zone=1, frm='e-door', icon='elevator', step='Take the elevator, ahead on your left across the lobby, to the upper floor.',
+      pts=[E_IN, ('i', -24.9, -76.0), EL0]),
+  'elev-up': dict(zone=2, frm='elev', pts=[EL0 + (Y_L1,), EL1 + (Y_L2,), EL0 + (Y_L2,)]),
+  'recep-e': dict(zone=2, frm='elev-up', approx=True, pts=[EL0, ('i', -24.95, -76.02), ('i', -25.2, -76.15), ('i', -25.27, -76.4)]),
   'board-e': dict(zone=2, frm='elev-up', approx=True, icon='straight', step='From the elevator, follow the hall to the Executive Board Room.',
-      pts=[('w', 1356, 548), ('w', 1340, 600), ('w', 1318, 640), ('w', 1312, 790), ('w', 1309, 837)]),
+      pts=[EL0, ('i', -24.95, -76.02), ('i', -25.3, -76.0), ST1, ('i', -25.85, -75.58), ('i', -26.2, -75.2), ('i', -26.32, -74.97), ('i', -26.34, -74.83), ('i', -26.45, -74.68)]),
 }
 # ---- destinations: stop id (interior.json) -> last segment and the closing line ----
 DEST = {
@@ -103,10 +125,10 @@ DEST = {
   'museum-store': dict(seg='store', arrive='The Museum Store is at the far end of the lobby.'),
   'orientation': dict(seg='orient', arrive='Orientation is at the end of the hall, where the galleries begin.'),
   'lockers': dict(seg='lockers', arrive='The lockers are here, with restrooms alongside.'),
-  'salt-scoria': dict(seg='salt', arrive='Salt+Scoria is at the end of the hall.'),
+  'salt-scoria': dict(seg='salt', arrive='Salt+Scoria is ahead, at the end of the wing.'),
   'east-wing-lobby': dict(seg='elobby', arrive='This is the East Wing Lobby.'),
-  'auditorium': dict(seg='aud', arrive='The Auditorium is on your left, off the East Wing Lobby. Accessible seating is marked on the map.'),
-  'north-classroom': dict(seg='nclass', arrive='The North Classroom is the first room on your right.'),
+  'auditorium': dict(seg='aud', arrive='These are the Auditorium doors. Accessible seating is marked on the map.'),
+  'north-classroom': dict(seg='nclass', arrive='The North Classroom is on your right, past the stair door.'),
   'south-classroom': dict(seg='sclass', arrive='The South Classroom is at the end of the hall, on your right.'),
   'upper-reception': dict(seg={'stairs': 'recep-s', 'elevator': 'recep-e'}, arrive='This is the Upper Floor Reception.'),
   'board-room': dict(seg={'stairs': 'board-s', 'elevator': 'board-e'}, arrive='This is the Executive Board Room.'),
@@ -141,6 +163,8 @@ def xyz(p, zone):
     if p[0] == 'm':
         x, z = p[1], p[2]; h = h_at(x, z)
         y = p[3] if len(p) > 3 else min(1.16, max(1.10, h if h is not None else 1.15)) + 0.04
+    elif p[0] == 'i':
+        x, z = p[1], p[2]; y = p[3] if len(p) > 3 else (Y_L2 if zone == 2 else Y_L1)
     else:
         x, z = web(p[1], p[2]); y = p[3] if len(p) > 3 else (Y_L2 if zone == 2 else Y_L1)
     return (x, y, z)
@@ -159,7 +183,7 @@ for k, s in SEGS.items():
     if s.get('frm'): segs[k]['from'] = s['frm']
 
 # ---- galleries: follow the recommended route (tools/interior/route_cm.json) from Orientation, in order ----
-route = [tuple(p) for p in json.load(open(os.path.join(HERE, '..', 'interior', 'route_cm.json')))]
+route = [fix(*p) for p in json.load(open(os.path.join(HERE, '..', 'interior', 'route_cm.json')))]
 route = resample(chaikin(rdp([(x, Y_L1, z) for x, z in route], 0.035), 2), 0.08)
 order = [s for s in interior['stops'] if s['kind'] in ('gallery', 'narrative')]
 SEQ = ['1', '2', '3', 'A', '4', '5', '6', '7', '8', 'B', '9', '10', '11', '12', '13', '14', '15', '16', 'C', '17', '18', '19', '20', '21',
@@ -184,38 +208,22 @@ for k, v in segs.items():
     v['ft'] = round(length(v['path']) * FT_PER_UNIT)
     v['path'] = [[round(c, 3) for c in p] for p in v['path']]
 
-# ---- doorways drawn on the map: centre, the segment whose direction the opening faces, width in feet ----
-# The two entrances sit where the route crosses the glass wall of the campus model, which is a few feet off the exhibit map's vestibules.
+# ---- doorways drawn on the map ----
+# Vestibules carry their four corners. Other doors: centre, the direction of travel through them (or a segment to take it from), width in feet.
 DOORS = [
-  # West: on the model's glass wall, square to it (the wall runs about 40 degrees off the axes). East: the vestibule as the exhibit map draws it.
-  dict(id='west-entrance', at=('m', -27.36, -76.30), dir=(-0.64, -0.77), ft=10, vestibule=13, level=1, label='West Wing entrance'),
-  dict(id='east-entrance', at=('w', 1269, 579), seg='e-door', ft=10, vestibule=15, level=1, label='East Wing entrance'),
-  dict(id='north-classroom', at=('w', 1343, 722), seg='nclass', ft=4, level=1),
-  dict(id='south-classroom', at=('w', 1343, 796), seg='sclass', ft=4, level=1),
-  dict(id='exhibit-event-gallery', at=('w', 905, 495), seg='eeg', ft=12, level=1),
-  dict(id='elevator', at=('w', 1325, 524), seg='elev', ft=4, level=1),
+  dict(id='north-classroom', at=(-25.7, -74.76), dir=(-0.7, -0.7), ft=6, level=1),
+  dict(id='south-classroom', at=(-25.97, -74.44), dir=(-0.9, -0.42), ft=4, level=1),
+  dict(id='exhibit-event-gallery', at=(-27.0, -78.6), dir=(-0.55, -0.83), ft=8, level=1),
+  dict(id='east-stair', at=(-25.19, -75.21), dir=(-0.66, -0.75), ft=4, level=1),
+  dict(id='elevator', at=(-24.66, -76.08), dir=(0.86, -0.5), ft=4, level=1),
+  dict(id='elevator-2', at=(-24.66, -76.08), dir=(0.86, -0.5), ft=4, level=2),
 ]
-doors = []
+r3 = lambda p: [round(p[0], 3), round(p[1], 3)]
+doors = [dict(id=k, kind='vestibule', level=1, label=v['label'], y=Y_L1, outer=[r3(p) for p in v['outer']], inner=[r3(p) for p in v['inner']]) for k, v in VEST.items()]
 for d in DOORS:
-    x, y, z = xyz(d['at'] if len(d['at']) > 3 else d['at'] + (Y_L1,), 1)
-    if d.get('dir'): tx, tz = d['dir']
-    else:
-        P = segs[d['seg']]['path']; i = min(range(len(P)), key=lambda k: (P[k][0] - x) ** 2 + (P[k][2] - z) ** 2); a, b = P[max(0, i - 2)], P[min(len(P) - 1, i + 2)]
-        tx, tz = b[0] - a[0], b[2] - a[2]
-    L = math.hypot(tx, tz) or 1; tx /= L; tz /= L; h = d['ft'] / FT_PER_UNIT / 2
-    jamb = lambda cx, cz: dict(a=[round(cx - tz * h, 3), round(cz + tx * h, 3)], b=[round(cx + tz * h, 3), round(cz - tx * h, 3)])
-    e = dict(id=d['id'], level=d['level'], label=d.get('label'), y=Y_L1, double=d['ft'] >= 8, **jamb(x, z))
-    if d.get('vestibule'):                      # a glass box outside the inner doors, with a second pair of doors on its outer face
-        dep = d['vestibule'] / FT_PER_UNIT; o = jamb(x - tx * dep, z - tz * dep); e['outer'] = o
-        e['glass'] = [[e['a'], o['a']], [e['b'], o['b']]]
-    doors.append(e)
-
-# ---- public floor, shrunk a little: the viewer drops any piece of the building shell that lands inside a room ----
-from shapely.geometry import Polygon
-from shapely.ops import unary_union
-polys = json.load(open(os.path.join(HERE, '..', 'interior', 'interior_polys.json')))['L1']['floor']
-core = unary_union([Polygon(p[0]).buffer(0) for p in polys]).buffer(-0.14).simplify(0.03)
-core = [[[round(x, 3), round(z, 3)] for x, z in g.exterior.coords] for g in (core.geoms if hasattr(core, 'geoms') else [core]) if g.area > 0.05]
+    x, z = d['at']; tx, tz = d['dir']; L = math.hypot(tx, tz) or 1; tx /= L; tz /= L; h = d['ft'] / FT_PER_UNIT / 2
+    doors.append(dict(id=d['id'], level=d['level'], y=Y_L2 if d['level'] == 2 else Y_L1, double=d['ft'] >= 6,
+                      a=[round(x - tz * h, 3), round(z + tx * h, 3)], b=[round(x + tz * h, 3), round(z - tx * h, 3)]))
 
 missing = [s['id'] for s in interior['stops'] if s['id'] not in DEST]
 assert not missing, missing
@@ -229,7 +237,6 @@ out = {
   'aliases': ALIASES,
   'destinations': DEST,
   'doors': doors,
-  'floorCore': core,
   'exhibitRoute': [[round(c, 3) for c in p] for p in route[::2]],
   'segments': segs,
 }

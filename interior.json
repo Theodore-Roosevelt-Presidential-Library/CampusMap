@@ -1,4 +1,5 @@
 {
+  "fix": [0.94275, 0.048045, -5.1089, -2.9672],
   "_comment": "Inside the Library: interior stops and visitor-information markers for the campus map's Step Inside mode. Gallery numbering, names and route follow the exhibit map at trlibrary.com/visit/maps; descriptions are condensed from trlibrary.com/visit/exhibits/main. level 1 = main floor, 2 = East Wing upper floor. Positions are 'x y z' on the campus model (add ?edit&inside to the viewer URL and right-click to grab new ones).",
   "stops": [
     {
@@ -13,7 +14,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-call-to-adventure"
       },
-      "position": "-29.635 1.179 -78.412"
+      "position": "-29.280 1.179 -78.314"
     },
     {
       "id": "parlor",
@@ -27,7 +28,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-parlor"
       },
-      "position": "-29.963 1.179 -78.645"
+      "position": "-29.578 1.179 -78.549"
     },
     {
       "id": "museum-of-natural-history",
@@ -41,7 +42,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-museum-of-natural-history"
       },
-      "position": "-30.467 1.179 -79.181"
+      "position": "-30.027 1.179 -79.079"
     },
     {
       "id": "memory-train",
@@ -55,7 +56,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-memory-train"
       },
-      "position": "-32.147 1.179 -80.078"
+      "position": "-31.568 1.179 -80.005"
     },
     {
       "id": "loss",
@@ -69,7 +70,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-loss"
       },
-      "position": "-32.584 1.179 -80.758"
+      "position": "-31.947 1.179 -80.667"
     },
     {
       "id": "elkhorn-ranch",
@@ -83,7 +84,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-elkhorn-ranch"
       },
-      "position": "-31.775 1.179 -81.840"
+      "position": "-31.133 1.179 -81.649"
     },
     {
       "id": "storytelling-campfire",
@@ -97,7 +98,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-storytelling-campfire"
       },
-      "position": "-31.314 1.179 -81.483"
+      "position": "-30.715 1.179 -81.290"
     },
     {
       "id": "ranch-activities",
@@ -111,7 +112,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-ranch-activities"
       },
-      "position": "-31.848 1.179 -80.374"
+      "position": "-31.272 1.179 -80.270"
     },
     {
       "id": "assembling-the-rough-riders",
@@ -125,7 +126,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-setup-for-war"
       },
-      "position": "-29.627 1.179 -80.477"
+      "position": "-29.173 1.179 -80.260"
     },
     {
       "id": "pre-battle-camp",
@@ -139,7 +140,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-setup-for-war"
       },
-      "position": "-29.911 1.179 -79.899"
+      "position": "-29.469 1.179 -79.729"
     },
     {
       "id": "san-juan-heights",
@@ -153,7 +154,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-san-juan-heights"
       },
-      "position": "-29.394 1.179 -79.499"
+      "position": "-29.001 1.179 -79.327"
     },
     {
       "id": "post-battle",
@@ -167,7 +168,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-post-battle"
       },
-      "position": "-28.997 1.179 -79.937"
+      "position": "-28.605 1.179 -79.721"
     },
     {
       "id": "path-to-the-presidency",
@@ -181,7 +182,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-governorship"
       },
-      "position": "-28.496 1.179 -80.398"
+      "position": "-28.111 1.179 -80.132"
     },
     {
       "id": "vice-presidency",
@@ -195,7 +196,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-vice-presidency"
       },
-      "position": "-27.658 1.179 -81.480"
+      "position": "-27.269 1.179 -81.111"
     },
     {
       "id": "white-house-facade",
@@ -209,7 +210,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-white-house-facade"
       },
-      "position": "-28.850 1.179 -81.346"
+      "position": "-28.399 1.179 -81.042"
     },
     {
       "id": "conservation-bronze",
@@ -223,7 +224,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-modern-presidency"
       },
-      "position": "-29.364 1.179 -81.527"
+      "position": "-28.875 1.179 -81.238"
     },
     {
       "id": "roosevelts-white-house",
@@ -237,7 +238,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-trs-white-house"
       },
-      "position": "-30.056 1.179 -82.259"
+      "position": "-29.492 1.179 -81.961"
     },
     {
       "id": "talk-with-tr",
@@ -251,7 +252,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-talk-with-the-president"
       },
-      "position": "-30.504 1.179 -82.607"
+      "position": "-29.898 1.179 -82.311"
     },
     {
       "id": "white-house-gang",
@@ -265,7 +266,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-white-house-gang"
       },
-      "position": "-31.313 1.179 -82.591"
+      "position": "-30.661 1.179 -82.334"
     },
     {
       "id": "family-room",
@@ -279,7 +280,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-white-house-family-room"
       },
-      "position": "-30.659 1.179 -83.597"
+      "position": "-29.996 1.179 -83.251"
     },
     {
       "id": "east-africa",
@@ -293,7 +294,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-african-expedition"
       },
-      "position": "-29.394 1.179 -83.290"
+      "position": "-28.818 1.179 -82.901"
     },
     {
       "id": "in-the-arena",
@@ -307,7 +308,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-in-the-arena"
       },
-      "position": "-29.853 1.179 -84.070"
+      "position": "-29.214 1.179 -83.659"
     },
     {
       "id": "bull-moose",
@@ -321,7 +322,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-bull-moose-campaign"
       },
-      "position": "-29.276 1.179 -83.882"
+      "position": "-28.679 1.179 -83.454"
     },
     {
       "id": "the-amazon",
@@ -335,7 +336,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-the-amazon"
       },
-      "position": "-27.977 1.179 -82.949"
+      "position": "-27.499 1.179 -82.512"
     },
     {
       "id": "sagamore-hill",
@@ -349,7 +350,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-sagamore-hill"
       },
-      "position": "-28.304 1.179 -82.445"
+      "position": "-27.831 1.179 -82.052"
     },
     {
       "id": "january-6-1919",
@@ -363,7 +364,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-sagamore-hill"
       },
-      "position": "-27.708 1.179 -82.098"
+      "position": "-27.286 1.179 -81.696"
     },
     {
       "id": "legacy",
@@ -377,7 +378,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-legacy"
       },
-      "position": "-27.248 1.179 -82.332"
+      "position": "-26.841 1.179 -81.895"
     },
     {
       "id": "peoples-library",
@@ -391,7 +392,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-legacy"
       },
-      "position": "-26.136 1.179 -81.502"
+      "position": "-25.833 1.179 -81.059"
     },
     {
       "id": "young-adulthood",
@@ -405,7 +406,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-young-adulthood"
       },
-      "position": "-31.310 1.179 -79.461"
+      "position": "-30.809 1.179 -79.383"
     },
     {
       "id": "political-education",
@@ -419,7 +420,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-political-rise"
       },
-      "position": "-30.722 1.179 -80.248"
+      "position": "-30.217 1.179 -80.097"
     },
     {
       "id": "modern-presidency",
@@ -433,7 +434,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-modern-presidency"
       },
-      "position": "-29.791 1.179 -81.495"
+      "position": "-29.279 1.179 -81.228"
     },
     {
       "id": "final-years",
@@ -447,7 +448,7 @@
         "label": "Read about this gallery",
         "url": "https://www.trlibrary.com/visit/exhibits/main#gallery-final-years"
       },
-      "position": "-28.619 1.179 -83.063"
+      "position": "-28.099 1.179 -82.650"
     },
     {
       "id": "main-lobby",
@@ -461,7 +462,7 @@
         "label": "Buy tickets",
         "url": "https://www.trlibrary.com/tickets"
       },
-      "position": "-26.536 1.179 -78.611"
+      "position": "-26.349 1.179 -78.353"
     },
     {
       "id": "orientation",
@@ -475,7 +476,7 @@
         "label": "Plan your visit",
         "url": "https://www.trlibrary.com/visit/exhibits/main"
       },
-      "position": "-29.069 1.179 -77.683"
+      "position": "-28.781 1.179 -77.599"
     },
     {
       "id": "exhibit-event-gallery",
@@ -489,7 +490,7 @@
         "label": "See current exhibits",
         "url": "https://www.trlibrary.com/visit/exhibits"
       },
-      "position": "-27.900 1.179 -79.419"
+      "position": "-27.596 1.179 -79.180"
     },
     {
       "id": "museum-store",
@@ -503,7 +504,7 @@
         "label": "Shop online",
         "url": "https://shop.trlibrary.com"
       },
-      "position": "-25.570 1.179 -79.614"
+      "position": "-25.390 1.179 -79.252"
     },
     {
       "id": "salt-scoria",
@@ -517,7 +518,7 @@
         "label": "Where to eat",
         "url": "https://www.trlibrary.com/visit/eat"
       },
-      "position": "-29.515 1.179 -75.926"
+      "position": "-29.286 1.179 -75.965"
     },
     {
       "id": "lockers",
@@ -528,7 +529,7 @@
       "image": "",
       "description": "Lockers for coats and bags sit beside the restrooms and family restroom off the Main Lobby, so you can explore the galleries hands-free.",
       "cta": null,
-      "position": "-28.709 1.179 -76.887"
+      "position": "-28.480 1.179 -76.832"
     },
     {
       "id": "auditorium",
@@ -542,7 +543,7 @@
         "label": "Host an event",
         "url": "https://www.trlibrary.com/private-events"
       },
-      "position": "-23.844 1.179 -77.054",
+      "position": "-23.886 1.179 -76.755",
       "imageCaption": "Architectural rendering: Snøhetta / Plomp"
     },
     {
@@ -554,7 +555,7 @@
       "image": "img/poi/inside/east-wing-lobby.jpg",
       "description": "The gathering space outside the auditorium and classrooms, with coat check, restrooms, and the elevator and stairs to the upper floor. It doubles as pre-function space for events.",
       "cta": null,
-      "position": "-25.151 1.179 -76.161",
+      "position": "-25.161 1.179 -75.976",
       "imageCaption": "Architectural rendering: Snøhetta / Plomp"
     },
     {
@@ -569,7 +570,7 @@
         "label": "For educators",
         "url": "https://www.trlibrary.com/tr/for-educators"
       },
-      "position": "-26.149 1.179 -75.536",
+      "position": "-26.132 1.179 -75.435",
       "imageCaption": "Architectural rendering: Snøhetta / Plomp"
     },
     {
@@ -584,7 +585,7 @@
         "label": "For educators",
         "url": "https://www.trlibrary.com/tr/for-educators"
       },
-      "position": "-26.554 1.179 -74.980",
+      "position": "-26.540 1.179 -74.930",
       "imageCaption": "Architectural rendering: Snøhetta / Plomp"
     },
     {
@@ -599,7 +600,7 @@
         "label": "Host an event",
         "url": "https://www.trlibrary.com/private-events"
       },
-      "position": "-26.580 1.659 -74.613"
+      "position": "-26.582 1.659 -74.586"
     },
     {
       "id": "upper-reception",
@@ -610,7 +611,7 @@
       "image": "",
       "description": "The arrival area at the top of the East Wing elevator and stairs, serving the Executive Board Room and upstairs meeting spaces.",
       "cta": null,
-      "position": "-25.250 1.659 -76.744"
+      "position": "-25.226 1.659 -76.531"
     }
   ],
   "markers": [
@@ -619,140 +620,140 @@
       "layer": "amenities",
       "level": 1,
       "label": "Restrooms",
-      "position": "-30.820 1.179 -82.250"
+      "position": "-30.213 1.179 -81.989"
     },
     {
       "kind": "restroom",
       "layer": "amenities",
       "level": 1,
       "label": "Restrooms",
-      "position": "-29.594 1.179 -76.992"
+      "position": "-29.310 1.179 -76.973"
     },
     {
       "kind": "restroom",
       "layer": "amenities",
       "level": 1,
       "label": "Restrooms",
-      "position": "-24.807 1.179 -74.765"
+      "position": "-24.904 1.179 -74.644"
     },
     {
       "kind": "family",
       "layer": "amenities",
       "level": 1,
       "label": "Family restroom",
-      "position": "-29.148 1.179 -76.418"
+      "position": "-28.917 1.179 -76.411"
     },
     {
       "kind": "family",
       "layer": "amenities",
       "level": 1,
       "label": "Family restroom",
-      "position": "-25.495 1.179 -74.936"
+      "position": "-25.544 1.179 -74.838"
     },
     {
       "kind": "wheelchair",
       "layer": "access",
       "level": 1,
       "label": "Wheelchairs available on request",
-      "position": "-27.470 1.179 -77.729"
+      "position": "-27.272 1.179 -77.566"
     },
     {
       "kind": "access",
       "layer": "access",
       "level": 1,
       "label": "Accessible seating",
-      "position": "-24.745 1.179 -77.586"
+      "position": "-24.710 1.179 -77.300"
     },
     {
       "kind": "access",
       "layer": "access",
       "level": 1,
       "label": "Accessible seating",
-      "position": "-24.766 1.179 -76.505"
+      "position": "-24.781 1.179 -76.282"
     },
     {
       "kind": "elevator",
       "layer": "access",
       "level": 1,
       "label": "Elevator to upper floor",
-      "position": "-24.868 1.179 -76.698"
+      "position": "-24.868 1.179 -76.469"
     },
     {
       "kind": "stairs",
       "layer": "access",
       "level": 1,
       "label": "Stairs",
-      "position": "-25.247 1.179 -76.940"
+      "position": "-25.214 1.179 -76.715"
     },
     {
       "kind": "stairs",
       "layer": "access",
       "level": 1,
       "label": "Stairs",
-      "position": "-24.382 1.179 -75.834"
+      "position": "-24.452 1.179 -75.631"
     },
     {
       "kind": "tickets",
       "layer": "amenities",
       "level": 1,
       "label": "Tickets and admissions",
-      "position": "-27.331 1.179 -77.942"
+      "position": "-27.130 1.179 -77.760"
     },
     {
       "kind": "coat",
       "layer": "amenities",
       "level": 1,
       "label": "Coat check",
-      "position": "-25.052 1.179 -75.556"
+      "position": "-25.097 1.179 -75.401"
     },
     {
       "kind": "warning",
       "layer": "warnings",
       "level": 1,
       "label": "Contains flashing, strobing or high-contrast light",
-      "position": "-27.541 1.179 -82.518"
+      "position": "-27.109 1.179 -82.084"
     },
     {
       "kind": "warning",
       "layer": "warnings",
       "level": 1,
       "label": "Contains flashing, strobing or high-contrast light",
-      "position": "-29.380 1.179 -78.991"
+      "position": "-29.012 1.179 -78.848"
     },
     {
       "kind": "exit",
       "layer": "route",
       "level": 1,
       "label": "Early exit to the lobby",
-      "position": "-28.578 1.179 -82.658"
+      "position": "-28.079 1.179 -82.266"
     },
     {
       "kind": "entrance",
       "layer": "amenities",
       "level": 1,
       "label": "West Wing entrance and exit",
-      "position": "-27.100 1.179 -76.210"
+      "position": "-26.996 1.179 -76.116"
     },
     {
       "kind": "entrance",
       "layer": "amenities",
       "level": 1,
       "label": "East Wing entrance and exit",
-      "position": "-26.280 1.179 -77.046"
+      "position": "-26.183 1.179 -76.865"
     },
     {
       "kind": "elevator",
       "layer": "access",
       "level": 2,
       "label": "Elevator",
-      "position": "-24.715 1.659 -76.497"
+      "position": "-24.734 1.659 -76.272"
     },
     {
       "kind": "stairs",
       "layer": "access",
       "level": 2,
       "label": "Stairs",
-      "position": "-25.578 1.659 -75.945"
+      "position": "-25.574 1.659 -75.793"
     }
   ]
 }
