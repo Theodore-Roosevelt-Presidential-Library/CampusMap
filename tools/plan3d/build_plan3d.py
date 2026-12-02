@@ -373,6 +373,9 @@ wall('deck', tuple(PA + _pd * 0.06 + _pn * 0.035), tuple(PB - _pd * 0.04 + _pn *
 wall('deck', tuple(PA), tuple(PA + _pn * 0.25), w=0.016)
 wall('char', tuple(PA + _pn * 0.25), tuple(PB + _pn * 0.25), w=0.005, y1=Y1 + 0.04)
 GLASS.append([tuple(PB + _pn * 0.17), tuple(PB + _pd * 0.17 + _pn * 0.17), tuple(PB + _pd * 0.17)])                # glass vestibule at the gallery end
+# The model's outer wall on this side stands some 10 ft beyond the roof outline on sheet A100: it is roof skirt, not a room wall, so
+# the Inside view leaves it out and the plan ends at the real building wall.
+DROP.append([(-34.80, -80.12), (-34.40, -80.63), (-30.90, -85.10)]); DROP.append([(-34.75, -80.22), (-34.38, -79.98)])
 region(WH.buffer(0.02, join_style=2))
 
 # ================= Final Years: the splayed window in the north wall =================
