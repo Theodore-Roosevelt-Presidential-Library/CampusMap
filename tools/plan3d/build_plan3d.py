@@ -352,7 +352,7 @@ region()
 # ================= West side: Loss gallery, its patio alcove, and the stair down from the roof =================
 # Loss is a round room. A vestibule on its far side opens onto a small walled patio; beside the patio a long outdoor stair comes
 # down from the roof walk to the ground. Read off sheet A201 at small scale, so positions are approximate.
-WH = Polygon([(-33.55, -80.40), (-33.55, -80.78), (-33.14, -80.94), (-32.72, -81.72), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
+WH = Polygon([(-33.55, -80.40), (-33.55, -80.78), (-33.20, -80.98), (-32.78, -81.76), (-32.40, -81.95), (-31.72, -81.10), (-32.00, -80.60), (-32.45, -80.30)])
 prism('concrete', WH.buffer(0.025, join_style=2), Y1 - 0.004, Y1 + 0.002)
 LC = (-32.28, -80.98)
 ring = Point(LC).buffer(0.42, 48).difference(Point(LC).buffer(0.39, 48))
@@ -366,12 +366,12 @@ steps('step', (-33.50, -80.62), (-32.55, -80.62), 0.12, 0.36, n=16)             
 for dz in (-0.135, 0.135): wall('slat', (-33.52, -80.62 + dz), (-32.50, -80.62 + dz), w=0.014, y1=Y1 + 0.36)
 # The patio (from the renderings): a long covered deck. A weathered timber wall with a bench runs along the back, a rail lines the
 # open edge facing the Badlands, a glass vestibule stands at the gallery end and a timber wall closes the stair end.
-PA, PB = np.array([-32.97, -80.80]), np.array([-32.52, -81.45]); _pd = (PB - PA) / np.hypot(*(PB - PA)); _pn = np.array([-0.82, -0.57])    # the deck runs along the building's own west wall (sheet A201)
-prism('deck', Polygon([tuple(PA), tuple(PB), tuple(PB + _pn * 0.19), tuple(PA + _pn * 0.19)]), Y1, Y1 + 0.006)
+PA, PB = np.array([-32.97, -80.80]), np.array([-32.52, -81.45]); _pd = (PB - PA) / np.hypot(*(PB - PA)); _pn = np.array([-0.82, -0.57])    # the deck runs along the building's own west wall and is 8 ft 8 in deep (sheets A100, A201)
+prism('deck', Polygon([tuple(PA), tuple(PB), tuple(PB + _pn * 0.25), tuple(PA + _pn * 0.25)]), Y1, Y1 + 0.006)
 wall('deck', tuple(PA), tuple(PB), w=0.016)
 wall('deck', tuple(PA + _pd * 0.06 + _pn * 0.035), tuple(PB - _pd * 0.04 + _pn * 0.035), w=0.02, y1=Y1 + 0.02)
-wall('deck', tuple(PA), tuple(PA + _pn * 0.19), w=0.016)
-wall('char', tuple(PA + _pn * 0.19), tuple(PB + _pn * 0.19), w=0.005, y1=Y1 + 0.04)
+wall('deck', tuple(PA), tuple(PA + _pn * 0.25), w=0.016)
+wall('char', tuple(PA + _pn * 0.25), tuple(PB + _pn * 0.25), w=0.005, y1=Y1 + 0.04)
 GLASS.append([tuple(PB + _pn * 0.17), tuple(PB + _pd * 0.17 + _pn * 0.17), tuple(PB + _pd * 0.17)])                # glass vestibule at the gallery end
 region(WH.buffer(0.02, join_style=2))
 
