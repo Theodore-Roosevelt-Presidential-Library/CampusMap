@@ -67,7 +67,7 @@ H1, H2 = ('i', -27.9, -77.08), ('i', -28.35, -77.42)                            
 C1, C2 = ('i', -25.12, -75.22), ('i', -25.6, -74.66)                                                              # Corridor E193, past the classrooms
 ST0, ST1 = ('i', -25.09, -75.35), ('i', -25.56, -75.8)                                                           # East Stair A, bottom and top
 AUD_TOP = Y_L1 + 0.15                                                                                            # back row of the Auditorium, at the top of the lobby stairs
-EL0, EL1 = ('i', -24.47, -76.00), ('i', -24.50, -76.16)                                                          # Elevator EL-1, door and car
+EL0, EL1 = ('i', -24.64, -76.10), ('i', -24.50, -76.19)                                                          # Elevator EL-1, door and car
 SEGS = {
   'lot': dict(zone=0, icon='parking', step='Start in the main parking lot and take the path at the corner nearest the Library, by the bike rack.',
       pts=[('m', -20.6, -53.6), ('m', -21.6, -55.2), ('m', -23.0, -56.2), ('m', -24.35, -56.9), ('m', -24.7, -58.0), ('m', -25.05, -59.0),
@@ -113,11 +113,11 @@ SEGS = {
   'board-s': dict(zone=2, frm='stairs-up', approx=True, icon='straight', step='At the top, turn left and follow the aisle past the open office to the Executive Board Room.',
       pts=[ST1, ('i', -25.62, -75.62), ('i', -25.95, -75.2), ('i', -26.26, -74.82), ('i', -26.42, -74.79), ('i', -26.42, -74.62)]),
   'elev': dict(zone=1, frm='e-door', icon='elevator', step='Take the elevator, ahead on your left across the lobby, to the upper floor.',
-      pts=[E_IN, ('i', -24.9, -76.0), ('i', -24.63, -75.97), EL0]),
+      pts=[E_IN, ('i', -24.9, -76.0), EL0]),
   'elev-up': dict(zone=2, frm='elev', pts=[EL0 + (Y_L1,), EL1 + (Y_L2,), EL0 + (Y_L2,)]),
-  'recep-e': dict(zone=2, frm='elev-up', approx=True, pts=[EL0, ('i', -24.63, -75.97), ('i', -24.95, -76.0), ('i', -25.05, -75.95)]),
+  'recep-e': dict(zone=2, frm='elev-up', approx=True, pts=[EL0, ('i', -24.95, -76.0), ('i', -25.05, -75.95)]),
   'board-e': dict(zone=2, frm='elev-up', approx=True, icon='straight', step='From the elevator, cross Reception and follow the aisle past the open office to the Executive Board Room.',
-      pts=[EL0, ('i', -24.63, -75.97), ('i', -24.95, -76.0), ('i', -25.4, -75.98), ST1, ('i', -25.62, -75.62), ('i', -25.95, -75.2), ('i', -26.26, -74.82), ('i', -26.42, -74.79), ('i', -26.42, -74.62)]),
+      pts=[EL0, ('i', -24.95, -76.0), ('i', -25.4, -75.98), ST1, ('i', -25.62, -75.62), ('i', -25.95, -75.2), ('i', -26.26, -74.82), ('i', -26.42, -74.79), ('i', -26.42, -74.62)]),
 }
 # ---- destinations: stop id (interior.json) -> last segment and the closing line ----
 DEST = {
@@ -219,8 +219,8 @@ for k, v in segs.items():
 DOORS = [
   dict(id='north-classroom', at=(-25.68, -74.71), dir=(-0.73, -0.68), ft=6, level=1),
   dict(id='south-classroom', at=(-25.96, -74.433), dir=(-0.68, -0.73), ft=4, level=1),
-  dict(id='elevator', at=(-24.43, -76.065), dir=(0.45, 0.89), ft=4, level=1),
-  dict(id='elevator-upper', at=(-24.43, -76.065), dir=(0.45, 0.89), ft=4, level=2),
+  dict(id='elevator', at=(-24.60, -76.125), dir=(0.832, -0.555), ft=4, level=1),
+  dict(id='elevator-upper', at=(-24.60, -76.125), dir=(0.832, -0.555), ft=4, level=2),
   dict(id='board-room-door', at=(-26.42, -74.79), dir=(-0.65, 0.76), ft=6, level=2),
   dict(id='exhibit-event-gallery', at=(-27.0, -78.6), dir=(-0.55, -0.83), ft=8, level=1),
   dict(id='east-stair', at=(-25.24, -75.165), dir=(-0.5, -0.86), ft=4, level=1),

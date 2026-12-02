@@ -86,13 +86,7 @@ BLOCKS = [
   [AS, AE, (-21.93, -76.19), (-23.38, -74.80), (-23.62, -75.00)],                                  # green rooms, storage
 ]
 blocks = unary_union([Polygon(b) for b in BLOCKS]).intersection(FOOT.union(VEST))
-# The elevator does not open onto the lobby face. Its door is on the car's south side, in a small vestibule it shares with the
-# platform lift up to the Auditorium's back rows (sheet A201). The opening from the lobby is beside the car.
-VEST_E = Polygon([(-24.64, -76.01), (-24.50, -76.03), (-24.36, -76.10), (-24.27, -76.00), (-24.37, -75.93), (-24.50, -75.87), (-24.58, -75.91)])
-LIFT = Polygon([(-24.50, -75.87), (-24.37, -75.93), (-24.30, -75.80), (-24.43, -75.74)])
-blocks = blocks.difference(VEST_E).difference(LIFT)
-prism('step', LIFT.buffer(-0.012), Y1, Y1 + 0.05)
-wall('char', (-24.50, -76.03), (-24.36, -76.10), gaps=[(0.2, 0.8)], w=0.01)
+# The elevator door faces the lobby, in the solid wall between the two Auditorium stairs (door drawn from directions.json).
 
 prism('concrete', FOOT.union(VEST).difference(AUD), Y1 - 0.004, Y1 + 0.002)
 prism('mass', blocks.difference(AUD), Y1, Y1 + H)
@@ -142,14 +136,13 @@ def small_room(s0, s1, d0, d1, door_side):
     box('white', pt(s0 + 0.06, far + inn), _rv, 0.02, 0.013, Y1, Y1 + 0.02); box('white', pt(s1 - 0.06, far + inn * 0.6), _ru, 0.022, 0.016, Y1 + 0.02, Y1 + 0.034)
 small_room(-0.45, -0.22, -0.38, -0.15, 'd1')                                                                         # all-gender
 small_room(-0.42, -0.18, 0.14, 0.40, 'd0')                                                                           # family
-wall('partition', RC, RD); wall('partition', RD, RE)
 # Coat check (sheet A201): an open counter at the hall end of the wall, the closet behind a solid dark wall beyond it.
 _rb, _rc = np.array(RB), np.array(RC); _cn = np.array([-0.656, 0.755]) * 0.17
 cc = lambda t, d=0.0: tuple(_rb + (_rc - _rb) * t + _cn * d)
 prism('mass', Polygon([cc(0.38, 0.06), cc(1.0, 0.06), cc(1.0, 1), cc(0.38, 1)]), Y1, Y1 + H)
 wall('slat', cc(0.03), cc(0.36), w=0.018, y1=Y1 + 0.035); wall('table', cc(0.04, 0.72), cc(0.36, 0.72), w=0.012, y1=Y1 + 0.1)
 wall('partition', cc(0.0), cc(0.0, 0.9), gaps=[(0.3, 0.8)]); wall('partition', cc(0.38), cc(0.38, 0.9))
-wall('char', cc(0.38), cc(1.0), w=0.012)
+wall('char', cc(0.38, -0.03), cc(1.0, -0.03), w=0.012, y1=Y1 + H + 0.004)
 
 # Auditorium: wood-block stage against the window wall, a flat front aisle, then curved tiers of seats rising to the back.
 R_STAGE, R_FRONT, STEP = 0.68, 0.92, 0.145
@@ -200,8 +193,14 @@ wall('partition', (-25.78, -74.60), (-26.50, -73.93), gaps=[(0.16, 0.34)])      
 FD = (0.616, -0.788); FN = np.array([0.788, 0.616])
 for c0, hl in (((-25.93, -75.22), 0.22), ((-26.28, -74.72), 0.17)):
     for o in (-0.15, 0.0, 0.15): table(np.array(c0) + FN * o, FD, hl, stools=5, mat='table', seat='chair')
+# Everything else on this side of the classroom hall is staff space (corridors, janitor, MEP, support lounge, the stair to the
+# service rooms): one plain block, so nothing reads as a way round behind the restrooms or the fireplace.
+_rp = lambda a, d: tuple(np.array(RO) + _ru * a + _rv * d)
+RZ = Polygon([_rp(-0.51, -0.40), _rp(0.73, -0.40), _rp(0.73, 0.02), _rp(0.63, 0.02), _rp(0.63, 0.42), _rp(-0.51, 0.42)])
+BZ = Polygon([RB, RC, (-23.88, -74.86), (-23.62, -75.00), (-23.38, -74.80), (-24.45, -73.95), (-26.24, -73.51), (-26.30, -73.60), RE, RA]).intersection(FOOT)
+prism('mass', BZ.difference(RZ.buffer(0.012)).difference(Polygon([cc(-0.02, -0.2), cc(1.02, -0.2), cc(1.02, 1.05), cc(-0.02, 1.05)])), Y1, Y1 + H)
 # The fireplace is in the angled corner at the far end of that dark wall, with a long stone hearth bench curving round to it.
-wall('char', RC, (-23.88, -74.86), w=0.03)
+wall('char', RC, (-23.88, -74.86), w=0.03, y1=Y1 + H + 0.004)
 prism('fire', Point(-24.02, -74.775).buffer(0.024, 8), Y1 + 0.012, Y1 + 0.05)
 prism('step', LineString([cc(0.58, -0.24), cc(0.9, -0.24), (-24.10, -74.76), (-23.98, -74.86)]).buffer(0.035, cap_style=2, join_style=1), Y1, Y1 + 0.016)
 # Cut the older mesh a little past the Breezeway face (it has stray blocks there) but only just past the other sides.
@@ -316,11 +315,11 @@ WA, N1 = (-24.93, -77.07), (-24.72, -76.92); WS = tuple(W0 - d2 * 0.34)
 CURVE2 = [WS, (-26.76, -74.72), (-26.82, -74.48), (-26.74, -74.22), (-26.56, -74.02), (-26.38, -73.93)]
 FA, FB, B2, B3 = (-25.47, -75.64), (-26.27, -74.66), (-26.02, -74.45), (-26.22, -74.02)
 STA, STB = (-25.60, -75.80), (-25.22, -75.52)                                                                        # East Stair A arrives at its west end
-FL2 = Polygon([WA, N1, (-24.506, -76.42), (-24.68, -76.25), (-24.30, -75.68), (-24.78, -75.50), (-25.24, -75.46), FA, FB, B2, B3] + CURVE2[::-1]).buffer(0).union(VEST_E)
+FL2 = Polygon([WA, N1, (-24.506, -76.42), (-24.68, -76.25), (-24.30, -75.68), (-24.78, -75.50), (-25.24, -75.46), FA, FB, B2, B3] + CURVE2[::-1]).buffer(0)
 PRIV = Polygon([FA, FB, B2, B3, CURVE2[-1], (-26.15, -73.62), (-25.75, -73.25), (-24.30, -74.70), (-24.78, -75.50), (-25.24, -75.46)])
 well = LineString([STA, STB]).buffer(0.065, cap_style=2)
 prism('concrete', FL2.buffer(0.02, join_style=2).difference(well), Y2 - 0.004, Y2 + 0.002)
-prism('mass', PRIV, Y2, Y2 + H2); prism('mass', Polygon(BLOCKS[0]).difference(VEST_E), Y2, Y2 + H2)
+prism('mass', PRIV, Y2, Y2 + H2); prism('mass', Polygon(BLOCKS[0]), Y2, Y2 + H2)
 _sd2 = (np.array(STB) - np.array(STA)); _sd2 /= np.hypot(*_sd2); _sn2 = np.array([-_sd2[1], _sd2[0]])
 for sg in (-1, 1): wall('slat', tuple(np.array(STA) + _sn2 * 0.072 * sg), tuple(np.array(STB) + _sn2 * 0.072 * sg), w=0.006, y1=Y2 + 0.04)   # slat guard round the stair opening
 wall('slat', tuple(np.array(STB) - _sn2 * 0.072), tuple(np.array(STB) + _sn2 * 0.072), w=0.006, y1=Y2 + 0.04)
